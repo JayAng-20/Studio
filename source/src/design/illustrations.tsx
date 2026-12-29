@@ -19,6 +19,13 @@ export function EmptyIllustration({ module, size = 168 }: { module: ModuleId; si
     pdf: <PdfArt />,
     pdfconvert: <PdfConvertArt />,
     doc2pdf: <Doc2PdfArt />,
+    video: <VideoArt />,
+    audio: <AudioArt />,
+    subtitle: <SubtitleArt />,
+    text: <TextArt />,
+    archive: <ArchiveArt />,
+    files: <FilesArt />,
+    days: <DaysArt />,
   }
   return (
     <svg
@@ -393,6 +400,133 @@ function Doc2PdfArt() {
           <rect x="100" y="59" width="28" height="3.5" rx="1.75" fill="var(--surface-3)" stroke="none" />
           <rect x="100" y="68" width="32" height="3.5" rx="1.75" fill="var(--surface-3)" stroke="none" />
         </g>
+      </g>
+    </>
+  )
+}
+
+function VideoArt() {
+  return (
+    <>
+      <rect x="26" y="20" width="116" height="62" rx="12" {...card} />
+      <path d="M78 40v22l19-11z" stroke="none" />
+      <g className="motion-decor" style={floatStyle(3.4)}>
+        <rect x="18" y="72" width="132" height="26" rx="8" {...card} />
+        <rect x="26" y="78" width="36" height="14" rx="4" stroke="none" opacity=".45" />
+        <rect x="66" y="78" width="44" height="14" rx="4" stroke="none" />
+        <rect x="114" y="78" width="28" height="14" rx="4" stroke="none" opacity=".65" />
+        <path d="M88 68v32" fill="none" strokeWidth="2.4" strokeLinecap="round" />
+      </g>
+    </>
+  )
+}
+
+function AudioArt() {
+  const bars = [16, 34, 24, 50, 38, 58, 30, 46, 22, 36, 14]
+  return (
+    <>
+      <rect x="22" y="18" width="124" height="78" rx="14" {...card} />
+      {bars.map((h, i) => (
+        <rect
+          key={i}
+          className="motion-decor"
+          style={floatStyle(2.4, i * 0.12)}
+          x={32 + i * 9.8}
+          y={57 - h / 2}
+          width="5"
+          height={h}
+          rx="2.5"
+          stroke="none"
+          opacity={i > 2 && i < 8 ? 1 : 0.4}
+        />
+      ))}
+    </>
+  )
+}
+
+function SubtitleArt() {
+  return (
+    <>
+      <rect x="28" y="16" width="112" height="78" rx="13" {...card} />
+      <circle cx="84" cy="42" r="12" stroke="none" opacity=".25" />
+      <path d="M80 36v12l10-6z" stroke="none" />
+      <g className="motion-decor" style={floatStyle(3.1)}>
+        <rect x="42" y="66" width="84" height="8" rx="4" stroke="none" />
+        <rect x="56" y="78" width="56" height="7" rx="3.5" stroke="none" opacity=".5" />
+      </g>
+    </>
+  )
+}
+
+function TextArt() {
+  return (
+    <>
+      <g className="motion-decor" style={floatStyle(3.3)}>
+        <rect x="22" y="22" width="56" height="70" rx="10" {...card} />
+        <text x="50" y="67" textAnchor="middle" fontSize="30" fontWeight="700" stroke="none">
+          简
+        </text>
+      </g>
+      <path
+        d="M78 57h12m0 0-5-5m5 5-5 5"
+        fill="none"
+        strokeWidth="2.4"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <g className="motion-decor" style={floatStyle(3.3, 0.5)}>
+        <rect x="92" y="22" width="56" height="70" rx="10" {...card} />
+        <text x="120" y="67" textAnchor="middle" fontSize="30" fontWeight="700" stroke="none">
+          繁
+        </text>
+      </g>
+    </>
+  )
+}
+
+function ArchiveArt() {
+  return (
+    <>
+      <path d="M30 36a8 8 0 0 1 8-8h28l9 10h55a8 8 0 0 1 8 8v44a8 8 0 0 1-8 8H38a8 8 0 0 1-8-8z" {...card} />
+      <g className="motion-decor" style={floatStyle(3)}>
+        {[0, 1, 2, 3, 4].map((i) => (
+          <rect key={i} x={i % 2 ? 84 : 77} y={40 + i * 8} width="7" height="6" rx="1.6" stroke="none" opacity={0.5 + i * 0.12} />
+        ))}
+        <rect x="75" y="80" width="18" height="13" rx="4" stroke="none" />
+      </g>
+    </>
+  )
+}
+
+function FilesArt() {
+  return (
+    <>
+      {[0, 1, 2].map((i) => (
+        <g key={i} className="motion-decor" style={floatStyle(3.2, i * 0.3)}>
+          <rect x="30" y={18 + i * 28} width="108" height="22" rx="7" {...card} />
+          <rect x="37" y={24 + i * 28} width="10" height="10" rx="3" stroke="none" opacity={1 - i * 0.25} />
+          <rect x="54" y={26 + i * 28} width={[34, 26, 30][i]} height="6" rx="3" stroke="none" opacity=".35" />
+          <rect x={[98, 92, 96][i]} y={26 + i * 28} width={[32, 38, 34][i]} height="6" rx="3" stroke="none" />
+        </g>
+      ))}
+    </>
+  )
+}
+
+function DaysArt() {
+  return (
+    <>
+      <g className="motion-decor" style={floatStyle(3.4)}>
+        <rect x="34" y="18" width="70" height="74" rx="12" {...card} />
+        <path d="M34 30a12 12 0 0 1 12-12h46a12 12 0 0 1 12 12v8H34z" stroke="none" />
+        <text x="69" y="78" textAnchor="middle" fontSize="32" fontWeight="800" stroke="none">
+          7
+        </text>
+      </g>
+      <g className="motion-decor" style={floatStyle(3.4, 0.6)}>
+        <circle cx="118" cy="72" r="24" {...card} />
+        <path d="M118 54a18 18 0 1 1-17 12" fill="none" strokeWidth="4" strokeLinecap="round" />
+        <path d="M118 62v11l7 5" fill="none" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
       </g>
     </>
   )

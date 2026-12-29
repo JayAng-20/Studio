@@ -9,6 +9,7 @@ import * as qr from '@/features/qr/i18n'
 import * as pdf from '@/features/pdf/i18n'
 import * as doc2pdf from '@/features/doc2pdf/i18n'
 import * as stitch from '@/features/stitch/i18n'
+import * as video from '@/features/video/i18n'
 import type { DeepString } from './types'
 
 export const zhDict = {
@@ -22,6 +23,7 @@ export const zhDict = {
   pdf: pdf.zh,
   doc2pdf: doc2pdf.zh,
   stitch: stitch.zh,
+  video: video.zh,
 }
 
 export type Dict = DeepString<typeof zhDict>
@@ -37,4 +39,5 @@ export const enDict: Dict = {
   pdf: pdf.en,
   doc2pdf: doc2pdf.en,
   stitch: stitch.en,
+  video: video.en,
 }

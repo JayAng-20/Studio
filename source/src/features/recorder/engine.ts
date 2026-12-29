@@ -441,10 +441,10 @@ export async function beginRecording(prefs: RecorderPrefs, format: AvailableForm
       audioTracks = dest.stream.getAudioTracks()
     } catch (e) {
       console.error(e)
-      audioTracks = [sysTrack ?? micTrack].filter((x): x is MediaStreamTrack => !!x)
+      audioTracks = [sysTrack ?? micTrack].filter((x) => !!x)
     }
   } else {
-    audioTracks = [sysTrack ?? micTrack].filter((x): x is MediaStreamTrack => !!x)
+    audioTracks = [sysTrack ?? micTrack].filter((x) => !!x)
   }
 
   const output = new MediaStream([videoTrack, ...audioTracks])

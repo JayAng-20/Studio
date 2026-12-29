@@ -1,9 +1,10 @@
 /** 檔案輸入相關：類型判斷、資料夾展開、物件 URL 管理 */
 
-export type FileKind = 'image' | 'pdf' | 'video' | 'audio' | 'subtitle' | 'text' | 'other'
+export type FileKind = 'image' | 'pdf' | 'video' | 'audio' | 'subtitle' | 'text' | 'archive' | 'other'
 
 const IMAGE_EXT = /\.(jpe?g|png|webp|gif|bmp|avif|heic|heif|svg|ico|tiff?)$/i
 const VIDEO_EXT = /\.(mp4|m4v|mov|webm|mkv|avi|ogv|3gp)$/i
+const ARCHIVE_EXT = /\.(zip|7z|rar|tar|t?gz|t?bz2?|t?xz|zst|iso|cab|lzh|arj|jar|cbz|cbr)$/i
 const AUDIO_EXT = /\.(mp3|m4a|aac|wav|flac|ogg|oga|opus|weba)$/i
 
 export function fileKind(f: { name: string; type: string }): FileKind {
@@ -12,7 +13,7 @@ export function fileKind(f: { name: string; type: string }): FileKind {
   if (t.startsWith('image/') || IMAGE_EXT.test(f.name)) return 'image'
   if (t.startsWith('video/') || VIDEO_EXT.test(f.name)) return 'video'
   if (t.startsWith('audio/') || AUDIO_EXT.test(f.name)) return 'audio'
-  if (/\.(srt|vtt)$/i.test(f.name)) return 'subtitle'
+  if (/\.(srt|vtt|ass|ssa|lrc)$/i.test(f.name)) return 'subtitle'
   if (
     /\.(md|markdown|txt|rtf)$/i.test(f.name) ||
     t === 'text/markdown' ||
@@ -21,6 +22,7 @@ export function fileKind(f: { name: string; type: string }): FileKind {
     t === 'text/rtf'
   )
     return 'text'
+  if (ARCHIVE_EXT.test(f.name)) return 'archive'
   return 'other'
 }
 

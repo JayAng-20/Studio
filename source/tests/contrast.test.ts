@@ -41,6 +41,13 @@ const MODULES = [
   'pdf',
   'pdfconvert',
   'doc2pdf',
+  'video',
+  'audio',
+  'subtitle',
+  'text',
+  'archive',
+  'files',
+  'days',
 ]
 const themes = [
   {

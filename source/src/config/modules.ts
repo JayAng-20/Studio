@@ -1,6 +1,7 @@
 import { lazy, type ComponentType, type LazyExoticComponent } from 'react'
 import type { ModuleGroup, ModuleId } from './moduleIds'
 import type { TKey } from '@/i18n'
+import type { FileKind } from '@/lib/files'
 
 export type { ModuleId, ModuleGroup } from './moduleIds'
 export { MODULE_IDS, isModuleId } from './moduleIds'
@@ -16,7 +17,7 @@ export interface ModuleDef {
   descKey: TKey
   tagKeys: TKey[]
   /** 首頁全域拖放：可開啟的檔案類型 */
-  opens: Array<'image' | 'pdf' | 'video' | 'audio' | 'text'>
+  opens: FileKind[]
   load: () => Promise<{ default: ComponentType }>
   Page: LazyExoticComponent<ComponentType>
 }
@@ -49,6 +50,33 @@ export const modules: ModuleDef[] = [
     m2: '#E5484D',
     opens: [],
     load: () => import('@/features/recorder'),
+  }),
+  def({
+    id: 'video',
+    group: 'media',
+    path: '/video',
+    m1: '#8E9BFF',
+    m2: '#4F46E5',
+    opens: ['video'],
+    load: () => import('@/features/video'),
+  }),
+  def({
+    id: 'audio',
+    group: 'media',
+    path: '/audio',
+    m1: '#4FE0CF',
+    m2: '#0F8F83',
+    opens: ['audio', 'video'],
+    load: () => import('@/features/audio'),
+  }),
+  def({
+    id: 'subtitle',
+    group: 'media',
+    path: '/subtitle',
+    m1: '#6CC8FF',
+    m2: '#0B72B5',
+    opens: ['subtitle', 'video', 'audio'],
+    load: () => import('@/features/subtitle'),
   }),
   def({
     id: 'gif',
@@ -122,6 +150,42 @@ export const modules: ModuleDef[] = [
     opens: ['text'],
     load: () => import('@/features/doc2pdf/page'),
   }),
+  def({
+    id: 'text',
+    group: 'docs',
+    path: '/text',
+    m1: '#A9DB4B',
+    m2: '#5B8A12',
+    opens: ['text', 'subtitle'],
+    load: () => import('@/features/text'),
+  }),
+  def({
+    id: 'archive',
+    group: 'utility',
+    path: '/archive',
+    m1: '#DDAE7C',
+    m2: '#9A5B22',
+    opens: ['archive'],
+    load: () => import('@/features/archive'),
+  }),
+  def({
+    id: 'files',
+    group: 'utility',
+    path: '/files',
+    m1: '#93ABD6',
+    m2: '#46639C',
+    opens: ['image', 'pdf', 'video', 'audio', 'text', 'subtitle', 'archive', 'other'],
+    load: () => import('@/features/files'),
+  }),
+  def({
+    id: 'days',
+    group: 'utility',
+    path: '/days',
+    m1: '#E59AD0',
+    m2: '#9C3D84',
+    opens: [],
+    load: () => import('@/features/days'),
+  }),
 ]
 
 export const moduleById = Object.fromEntries(modules.map((m) => [m.id, m])) as Record<
@@ -134,6 +198,7 @@ export const groups: Array<{ id: ModuleGroup; labelKey: TKey }> = [
   { id: 'image', labelKey: 'nav.groups.image' },
   { id: 'pdf', labelKey: 'nav.groups.pdf' },
   { id: 'docs', labelKey: 'nav.groups.docs' },
+  { id: 'utility', labelKey: 'nav.groups.utility' },
 ]
 
 export function moduleFromPath(pathname: string): ModuleDef | undefined {

@@ -7,6 +7,13 @@ import {
   GalleryVertical,
   FileOutput,
   FileType,
+  Clapperboard,
+  AudioLines,
+  Captions,
+  CaseSensitive,
+  FolderArchive,
+  FolderCog,
+  CalendarHeart,
   type LucideProps,
 } from 'lucide-react'
 import type { ComponentType } from 'react'
@@ -96,4 +103,11 @@ export const moduleGlyphs: Record<ModuleId, ComponentType<GlyphProps>> = {
   pdf: lucide(FileText),
   pdfconvert: lucide(FileOutput),
   doc2pdf: lucide(FileType),
+  video: lucide(Clapperboard),
+  audio: lucide(AudioLines),
+  subtitle: lucide(Captions),
+  text: lucide(CaseSensitive),
+  archive: lucide(FolderArchive),
+  files: lucide(FolderCog),
+  days: lucide(CalendarHeart),
 }

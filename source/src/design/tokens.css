@@ -243,8 +243,106 @@
   --accent-strong: #5b3bd1;
   --accent-ink: #5b3bd1;
 }
+:root[data-module='video'] {
+  --m-1: #8e9bff;
+  --m-2: #4f46e5;
+  --accent: #4f46e5;
+  --accent-2: #8e9bff;
+  --accent-strong: #4f46e5;
+  --accent-ink: #4338ca;
+}
+:root[data-module='audio'] {
+  --m-1: #4fe0cf;
+  --m-2: #0f8f83;
+  --accent: #0f8f83;
+  --accent-2: #4fe0cf;
+  --accent-strong: #0f766e;
+  --accent-ink: #0f6b62;
+}
+:root[data-module='subtitle'] {
+  --m-1: #6cc8ff;
+  --m-2: #0b72b5;
+  --accent: #0b72b5;
+  --accent-2: #6cc8ff;
+  --accent-strong: #0b69a6;
+  --accent-ink: #0a5f97;
+}
+:root[data-module='text'] {
+  --m-1: #a9db4b;
+  --m-2: #5b8a12;
+  --accent: #5b8a12;
+  --accent-2: #a9db4b;
+  --accent-strong: #4d760e;
+  --accent-ink: #446a0b;
+}
+:root[data-module='archive'] {
+  --m-1: #ddae7c;
+  --m-2: #9a5b22;
+  --accent: #9a5b22;
+  --accent-2: #ddae7c;
+  --accent-strong: #8a4f1b;
+  --accent-ink: #7f4817;
+}
+:root[data-module='files'] {
+  --m-1: #93abd6;
+  --m-2: #46639c;
+  --accent: #46639c;
+  --accent-2: #93abd6;
+  --accent-strong: #3f5a90;
+  --accent-ink: #3a5386;
+}
+:root[data-module='days'] {
+  --m-1: #e59ad0;
+  --m-2: #9c3d84;
+  --accent: #9c3d84;
+  --accent-2: #e59ad0;
+  --accent-strong: #8f3678;
+  --accent-ink: #852f6f;
+}
 
 /* ===== 模組色：深色（降低飽和、提高亮度供文字使用） ===== */
+:root[data-theme='dark'][data-module='video'] {
+  --accent: #8e9bff;
+  --accent-2: #4f46e5;
+  --accent-strong: #4f46e5;
+  --accent-ink: #aab4ff;
+}
+:root[data-theme='dark'][data-module='audio'] {
+  --accent: #4fe0cf;
+  --accent-2: #0f8f83;
+  --accent-strong: #0f766e;
+  --accent-ink: #6ee7d8;
+}
+:root[data-theme='dark'][data-module='subtitle'] {
+  --accent: #6cc8ff;
+  --accent-2: #0b72b5;
+  --accent-strong: #0b69a6;
+  --accent-ink: #8ad4ff;
+}
+:root[data-theme='dark'][data-module='text'] {
+  --accent: #a9db4b;
+  --accent-2: #5b8a12;
+  --accent-strong: #4d760e;
+  --accent-ink: #bfe873;
+}
+:root[data-theme='dark'][data-module='archive'] {
+  --accent: #ddae7c;
+  --accent-2: #9a5b22;
+  --accent-strong: #8a4f1b;
+  --accent-ink: #e8c199;
+}
+:root[data-theme='dark'][data-module='files'] {
+  --accent: #93abd6;
+  --accent-2: #46639c;
+  --accent-strong: #46639c;
+  --accent-ink: #b1c4e6;
+}
+:root[data-theme='dark'][data-module='days'] {
+  --accent: #e59ad0;
+  --accent-2: #9c3d84;
+  --accent-strong: #8f3678;
+  --accent-ink: #efb5df;
+}
 :root[data-theme='dark'][data-module='player'] {
   --accent: #5aa2ff;
   --accent-2: #2f6bea;

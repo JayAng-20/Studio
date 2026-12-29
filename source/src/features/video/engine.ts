@@ -32,7 +32,8 @@ const AUDIO_ARGS = {
 } as const
 
 export const hasNoAudio = (e: unknown) =>
-  e instanceof FFmpegError && e.log.some((l) => /does not contain any stream|matches no streams/i.test(l))
+  e instanceof FFmpegError &&
+  e.log.some((l) => /does not contain any stream|matches no streams/i.test(l))
 
 export interface ConvertOptions {
   target: ConvertTarget
@@ -89,7 +90,10 @@ async function convertNative(
   if (codec === null) return null
   await ensureAudioEncoder(container === 'webm' ? 'opus' : 'aac')
   const input = await openInput(file)
-  const output = new mb.Output({ format: await makeFormat(container), target: new mb.BufferTarget() })
+  const output = new mb.Output({
+    format: await makeFormat(container),
+    target: new mb.BufferTarget(),
+  })
   try {
     const fps = o.fps || Math.min(60, info.fps || 30)
     const conv = await mb.Conversion.init({
@@ -110,7 +114,10 @@ async function convertNative(
       audio: o.mute
         ? { discard: true }
         : codec
-          ? { codec: container === 'webm' ? 'opus' : 'aac', bitrate: o.quality >= 4 ? 192_000 : 128_000 }
+          ? {
+              codec: container === 'webm' ? 'opus' : 'aac',
+              bitrate: o.quality >= 4 ? 192_000 : 128_000,
+            }
           : {},
     })
     const lost = conv.discardedTracks.some((d) => d.reason !== 'discarded_by_user')
@@ -156,8 +163,34 @@ async function convertWithFFmpeg(
   const codec = o.remux
     ? ['-c', 'copy']
     : container === 'webm'
-      ? ['-c:v', 'libvpx', '-deadline', 'realtime', '-cpu-used', '8', '-crf', '10', '-b:v', '3M', '-c:a', 'libopus']
-      : ['-c:v', 'libx264', '-preset', 'veryfast', '-crf', String(crf), '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '160k']
+      ? [
+          '-c:v',
+          'libvpx',
+          '-deadline',
+          'realtime',
+          '-cpu-used',
+          '8',
+          '-crf',
+          '10',
+          '-b:v',
+          '3M',
+          '-c:a',
+          'libopus',
+        ]
+      : [
+          '-c:v',
+          'libx264',
+          '-preset',
+          'veryfast',
+          '-crf',
+          String(crf),
+          '-pix_fmt',
+          'yuv420p',
+          '-c:a',
+          'aac',
+          '-b:a',
+          '160k',
+        ]
   const { blobs } = await runFFmpeg({
     inputs: [{ name, data: file }],
     passes: [
@@ -205,7 +238,13 @@ export function editSize(e: EditState, info: { width: number; height: number }, 
 }
 
 export const isTrimOnly = (e: EditState) =>
-  e.rotate === 0 && !e.flip && e.aspect === 'free' && e.speed === 1 && e.volume === 1 && !e.fadeIn && !e.fadeOut
+  e.rotate === 0 &&
+  !e.flip &&
+  e.aspect === 'free' &&
+  e.speed === 1 &&
+  e.volume === 1 &&
+  !e.fadeIn &&
+  !e.fadeOut
 
 const toClip = (file: File, e: EditState, info: MediaInfo): Clip => ({
   file,
@@ -312,7 +351,9 @@ export async function splitVideo(
         [
           ...['-ss', r.start.toFixed(3), '-i', `/in/${name}`, '-t', (r.end - r.start).toFixed(3)],
           ...['-map', '0:v:0?', '-map', '0:a?', '-c', 'copy', '-avoid_negative_ts', 'make_zero'],
-          ...(outExt === 'mp4' || outExt === 'mov' || outExt === 'm4v' ? ['-movflags', '+faststart'] : []),
+          ...(outExt === 'mp4' || outExt === 'mov' || outExt === 'm4v'
+            ? ['-movflags', '+faststart']
+            : []),
           path,
         ],
       ],
@@ -391,7 +432,8 @@ export async function contactSheet(
       ctx.font = font(px)
       let title = src.name
       const room = o.width - gap * 6 - right
-      while (title.length > 4 && ctx.measureText(title).width > room) title = `${title.slice(0, -2)}…`
+      while (title.length > 4 && ctx.measureText(title).width > room)
+        title = `${title.slice(0, -2)}…`
       ctx.fillText(title, gap * 2, gap + headH / 2)
     }
     const track = (await input.getPrimaryVideoTrack())!
@@ -430,7 +472,11 @@ export async function contactSheet(
       i++
       progress(i / times.length)
     }
-    const blob = await canvasToBlob(canvas, `image/${o.format}`, o.format === 'jpeg' ? 0.92 : undefined)
+    const blob = await canvasToBlob(
+      canvas,
+      `image/${o.format}`,
+      o.format === 'jpeg' ? 0.92 : undefined,
+    )
     return { blob, name: outputName(src.name, 'sheet', o.format === 'jpeg' ? 'jpg' : 'png') }
   } finally {
     input.dispose()

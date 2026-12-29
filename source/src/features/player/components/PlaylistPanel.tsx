@@ -43,7 +43,7 @@ import { orderByNames } from '../logic/playlist'
 import { loadSaved, upsertSaved, writeSaved, type SavedPlaylist } from '../logic/savedPlaylists'
 
 export const MEDIA_ACCEPT =
-  'video/*,audio/*,.srt,.vtt,.mkv,.mov,.m4v,.avi,.wmv,.flv,.ts,.3gp,.mp3,.m4a,.aac,.wav,.flac,.ogg,.oga,.opus,.weba,.webm,.mp4,.ac3'
+  'video/*,audio/*,.srt,.vtt,.ass,.ssa,.lrc,.mkv,.mov,.m4v,.avi,.wmv,.flv,.ts,.3gp,.mp3,.m4a,.aac,.wav,.flac,.ogg,.oga,.opus,.weba,.webm,.mp4,.ac3'
 
 /** 播放中的小等化器圖示 */
 function EqBars({ paused }: { paused: boolean }) {

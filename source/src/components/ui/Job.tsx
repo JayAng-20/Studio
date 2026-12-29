@@ -135,7 +135,11 @@ export function JobStage({
       ) : (
         <div className="flex flex-col gap-4">
           {job.error && (
-            <Callout tone="danger" icon={<CircleAlert size={18} aria-hidden />} title={t('job.failed')}>
+            <Callout
+              tone="danger"
+              icon={<CircleAlert size={18} aria-hidden />}
+              title={t('job.failed')}
+            >
               {job.error}
             </Callout>
           )}
@@ -181,7 +185,10 @@ export function ResultPanel({
     }
   }
   return (
-    <div className="card mx-auto flex max-w-3xl flex-col items-center gap-5 p-5 sm:p-8" data-testid="job-result">
+    <div
+      className="card mx-auto flex max-w-3xl flex-col items-center gap-5 p-5 sm:p-8"
+      data-testid="job-result"
+    >
       <SuccessCheck size={56} />
       <div className="text-center">
         <h2 className="text-h2 font-semibold">
@@ -206,7 +213,9 @@ export function ResultPanel({
               className="flex items-center gap-3 rounded-md border border-border px-3 py-2"
             >
               <FileName name={r.name} className="min-w-0 flex-1 text-body font-medium" />
-              <span className="shrink-0 text-caption tabular-nums text-text-3">{formatBytes(r.blob.size)}</span>
+              <span className="shrink-0 text-caption tabular-nums text-text-3">
+                {formatBytes(r.blob.size)}
+              </span>
               <Button
                 icon
                 size="sm"
@@ -230,12 +239,21 @@ export function ResultPanel({
             {t('common.download')}
           </Button>
         ) : (
-          <Button variant="primary" loading={zipping} leading={<FileArchive size={17} aria-hidden />} onClick={() => void zipAll()}>
+          <Button
+            variant="primary"
+            loading={zipping}
+            leading={<FileArchive size={17} aria-hidden />}
+            onClick={() => void zipAll()}
+          >
             {t('common.downloadZip')}
           </Button>
         )}
         {targets.length > 0 && (
-          <SendToMenu from={module} targets={targets} getFiles={() => results.map((r) => asFile(r.blob, baseName(r.name)))} />
+          <SendToMenu
+            from={module}
+            targets={targets}
+            getFiles={() => results.map((r) => asFile(r.blob, baseName(r.name)))}
+          />
         )}
         <Button variant="ghost" leading={<RotateCcw size={16} aria-hidden />} onClick={onBack}>
           {t('job.back')}
@@ -249,15 +267,26 @@ const baseName = (n: string) => n.split('/').pop() || n
 
 function ResultPreview({ result }: { result: TaskResult }) {
   const kind = fileKind({ name: result.name, type: result.blob.type })
-  const url = useObjectUrl(kind === 'video' || kind === 'audio' || kind === 'image' ? result.blob : null)
+  const url = useObjectUrl(
+    kind === 'video' || kind === 'audio' || kind === 'image' ? result.blob : null,
+  )
   return (
     <div className="flex w-full flex-col items-center gap-3">
       {url && kind === 'video' && (
-        <video src={url} controls playsInline className="max-h-[52vh] max-w-full rounded-lg bg-black" />
+        <video
+          src={url}
+          controls
+          playsInline
+          className="max-h-[52vh] max-w-full rounded-lg bg-black"
+        />
       )}
       {url && kind === 'audio' && <audio src={url} controls className="w-full max-w-lg" />}
       {url && kind === 'image' && (
-        <img src={url} alt={result.name} className="max-h-[52vh] max-w-full rounded-lg ring-1 ring-border" />
+        <img
+          src={url}
+          alt={result.name}
+          className="max-h-[52vh] max-w-full rounded-lg ring-1 ring-border"
+        />
       )}
       <FileName name={result.name} className="max-w-full text-body font-medium" />
     </div>

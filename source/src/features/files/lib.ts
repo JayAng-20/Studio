@@ -88,7 +88,11 @@ export function applyRules(f: RenameInput, index: number, rules: Rule[]): string
     else if (r.type === 'delete') {
       const c = [...base]
       if (r.at === 'start') c.splice(Math.max(0, r.from - 1), r.count)
-      else c.splice(Math.max(0, c.length - r.from + 1 - r.count), Math.min(r.count, c.length - r.from + 1))
+      else
+        c.splice(
+          Math.max(0, c.length - r.from + 1 - r.count),
+          Math.min(r.count, c.length - r.from + 1),
+        )
       base = c.join('')
     } else if (r.type === 'case') {
       base =
@@ -96,7 +100,12 @@ export function applyRules(f: RenameInput, index: number, rules: Rule[]): string
           ? base.toLowerCase()
           : r.mode === 'upper'
             ? base.toUpperCase()
-            : base.toLowerCase().replace(/(^|[^\p{L}\p{N}])(\p{L})/gu, (_m, a: string, b: string) => a + b.toUpperCase())
+            : base
+                .toLowerCase()
+                .replace(
+                  /(^|[^\p{L}\p{N}])(\p{L})/gu,
+                  (_m, a: string, b: string) => a + b.toUpperCase(),
+                )
     } else if (r.type === 'number') {
       const n = pad(r.start + index * r.step, r.digits)
       base = r.at === 'start' ? n + r.text + base : base + r.text + n
@@ -117,8 +126,12 @@ export function checkNames(list: Array<{ folder: string; name: string }>): NameI
   return list.map((f) => {
     const { base } = splitName(f.name)
     if (!base.trim()) return 'empty'
-    // eslint-disable-next-line no-control-regex
-    if (/[\u0000-\u001f<>:"/\\|?*]/.test(f.name) || /[ .]$/.test(f.name) || /^(con|prn|aux|nul|com\d|lpt\d)$/i.test(base))
+    if (
+      // eslint-disable-next-line no-control-regex
+      /[\u0000-\u001f<>:"/\\|?*]/.test(f.name) ||
+      /[ .]$/.test(f.name) ||
+      /^(con|prn|aux|nul|com\d|lpt\d)$/i.test(base)
+    )
       return 'invalid'
     if (new TextEncoder().encode(f.name).length > 255) return 'long'
     if (seen.get(`${f.folder}/${f.name}`.toLowerCase())! > 1) return 'duplicate'
@@ -135,7 +148,10 @@ export interface Item {
 }
 
 /** 依鍵值分組，只留兩個以上的 */
-export async function groupBy<T>(items: T[], key: (t: T) => Promise<string> | string): Promise<T[][]> {
+export async function groupBy<T>(
+  items: T[],
+  key: (t: T) => Promise<string> | string,
+): Promise<T[][]> {
   const m = new Map<string, T[]>()
   for (const it of items) {
     const k = await key(it)
@@ -261,7 +277,8 @@ export interface Rect {
 export function treemap(values: number[], box: Rect): Rect[] {
   const total = values.reduce((a, v) => a + v, 0)
   const out: Rect[] = []
-  if (!(total > 0) || box.w <= 0 || box.h <= 0) return values.map(() => ({ x: box.x, y: box.y, w: 0, h: 0 }))
+  if (!(total > 0) || box.w <= 0 || box.h <= 0)
+    return values.map(() => ({ x: box.x, y: box.y, w: 0, h: 0 }))
   const area = values.map((v) => (v / total) * box.w * box.h)
   let { x, y, w, h } = box
   let i = 0
@@ -277,7 +294,10 @@ export function treemap(values: number[], box: Rect): Rect[] {
       const s = sum + v
       const lo = Math.min(min, v)
       const hi = Math.max(max, v)
-      const r = s > 0 ? Math.max((side * side * hi) / (s * s), lo > 0 ? (s * s) / (side * side * lo) : Infinity) : Infinity
+      const r =
+        s > 0
+          ? Math.max((side * side * hi) / (s * s), lo > 0 ? (s * s) / (side * side * lo) : Infinity)
+          : Infinity
       if (r > worst && end > i) break
       worst = r
       sum = s

@@ -13,6 +13,7 @@ import * as video from '@/features/video/i18n'
 import * as files from '@/features/files/i18n'
 import * as days from '@/features/days/i18n'
 import * as audio from '@/features/audio/i18n'
+import * as subtitle from '@/features/subtitle/i18n'
 import * as text from '@/features/text/i18n'
 import * as archive from '@/features/archive/i18n'
 import type { DeepString } from './types'
@@ -31,6 +32,7 @@ export const zhDict = {
   video: video.zh,
   archive: archive.zh,
   text: text.zh,
+  subtitle: subtitle.zh,
   audio: audio.zh,
   days: days.zh,
   files: files.zh,
@@ -52,6 +54,7 @@ export const enDict: Dict = {
   video: video.en,
   archive: archive.en,
   text: text.en,
+  subtitle: subtitle.en,
   audio: audio.en,
   days: days.en,
   files: files.en,

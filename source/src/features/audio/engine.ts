@@ -27,7 +27,22 @@ export async function decodeFile(file: File, signal?: AbortSignal): Promise<Audi
     const name = safeInput(0, file.name)
     const { blobs } = await runFFmpeg({
       inputs: [{ name, data: file }],
-      passes: [['-i', `/in/${name}`, '-map', '0:a:0', '-vn', '-ac', '2', '-ar', '48000', '-c:a', 'pcm_f32le', '/d.wav']],
+      passes: [
+        [
+          '-i',
+          `/in/${name}`,
+          '-map',
+          '0:a:0',
+          '-vn',
+          '-ac',
+          '2',
+          '-ar',
+          '48000',
+          '-c:a',
+          'pcm_f32le',
+          '/d.wav',
+        ],
+      ],
       outputs: [{ path: '/d.wav', type: 'audio/wav' }],
       signal,
     })
@@ -58,7 +73,25 @@ async function process(
   if (two) {
     const r = await runFFmpeg({
       inputs: [{ name: src, data: input }],
-      passes: [['-i', `/in/${src}`, '-map', '0:a:0', '-af', buildFilters(o.effects).join(','), '-t', '86400', '-c:a', 'pcm_s16le', '-ar', '8000', '-ac', '1', '/m.wav']],
+      passes: [
+        [
+          '-i',
+          `/in/${src}`,
+          '-map',
+          '0:a:0',
+          '-af',
+          buildFilters(o.effects).join(','),
+          '-t',
+          '86400',
+          '-c:a',
+          'pcm_s16le',
+          '-ar',
+          '8000',
+          '-ac',
+          '1',
+          '/m.wav',
+        ],
+      ],
       outputs: [{ path: '/m.wav', type: 'audio/wav' }],
       duration: duration / o.effects.speed,
       signal,
@@ -105,7 +138,11 @@ export async function exportEdit(
   return { blob, name: outputName(file.name, 'edited', o.format) }
 }
 
-export async function batchConvert(files: File[], o: OutputOptions, { signal, progress }: TaskContext): Promise<TaskResult[]> {
+export async function batchConvert(
+  files: File[],
+  o: OutputOptions,
+  { signal, progress }: TaskContext,
+): Promise<TaskResult[]> {
   const out: TaskResult[] = []
   for (const [i, f] of files.entries()) {
     const log = await probeWithFFmpeg(f, signal)
@@ -133,7 +170,8 @@ export async function readTags(file: File): Promise<TagInfo> {
     meta = {}
     for (const l of log.slice(0, i)) {
       const m = /^\s+([A-Za-z_]+)\s*: (.*)$/.exec(l)
-      if (m && (TAG_KEYS as readonly string[]).includes(m[1].toLowerCase())) meta[m[1].toLowerCase()] ??= m[2]
+      if (m && (TAG_KEYS as readonly string[]).includes(m[1].toLowerCase()))
+        meta[m[1].toLowerCase()] ??= m[2]
     }
   }
   let cover: Blob | null = null
@@ -144,7 +182,21 @@ export async function readTags(file: File): Promise<TagInfo> {
     try {
       const r = await runFFmpeg({
         inputs: [{ name, data: file }],
-        passes: [['-i', `/in/${name}`, '-map', '0:v:0', '-c', 'copy', '-frames:v', '1', '-f', 'image2pipe', path]],
+        passes: [
+          [
+            '-i',
+            `/in/${name}`,
+            '-map',
+            '0:v:0',
+            '-c',
+            'copy',
+            '-frames:v',
+            '1',
+            '-f',
+            'image2pipe',
+            path,
+          ],
+        ],
         outputs: [{ path, type: png ? 'image/png' : 'image/jpeg' }],
       })
       cover = r.blobs[0]
@@ -175,7 +227,11 @@ export async function prepareCover(file: Blob): Promise<Blob> {
 }
 
 /** 只改標籤與封面，聲音原樣複製 */
-export async function writeTags(file: File, info: TagInfo, { signal, progress }: TaskContext): Promise<TaskResult> {
+export async function writeTags(
+  file: File,
+  info: TagInfo,
+  { signal, progress }: TaskContext,
+): Promise<TaskResult> {
   const name = safeInput(0, file.name)
   const ext = name.split('.').pop()!
   const cover = info.cover && canCover(file.name) ? info.cover : null
@@ -187,9 +243,22 @@ export async function writeTags(file: File, info: TagInfo, { signal, progress }:
     passes: [
       [
         ...['-i', `/in/${name}`, ...(cover ? ['-i', `/in/${coverName}`] : []), '-map', '0:a'],
-        ...(cover ? ['-map', '1:v', '-disposition:v:0', 'attached_pic', '-metadata:s:v', 'title=Album cover', '-metadata:s:v', 'comment=Cover (front)'] : []),
+        ...(cover
+          ? [
+              '-map',
+              '1:v',
+              '-disposition:v:0',
+              'attached_pic',
+              '-metadata:s:v',
+              'title=Album cover',
+              '-metadata:s:v',
+              'comment=Cover (front)',
+            ]
+          : []),
         ...['-c', 'copy', '-map_metadata', '0'],
-        ...(ogg ? tagArgs(info.tags).map((a) => (a === '-metadata' ? '-metadata:s:a:0' : a)) : tagArgs(info.tags)),
+        ...(ogg
+          ? tagArgs(info.tags).map((a) => (a === '-metadata' ? '-metadata:s:a:0' : a))
+          : tagArgs(info.tags)),
         ...(ext === 'mp3' ? ['-id3v2_version', '3'] : []),
         out,
       ],

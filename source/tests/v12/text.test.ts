@@ -40,7 +40,8 @@ describe('亂碼修復', () => {
 })
 
 describe('快速處理', () => {
-  it('中英文加空格', () => expect(actions.spacing('使用React開發3個App')).toBe('使用 React 開發 3 個 App'))
+  it('中英文加空格', () =>
+    expect(actions.spacing('使用React開發3個App')).toBe('使用 React 開發 3 個 App'))
   it('全形標點只改中文之間', () =>
     expect(actions.punctuation('你好,世界!版本1.2,ok')).toBe('你好，世界！版本1.2,ok'))
   it('全形半形互轉', () => {
@@ -64,7 +65,11 @@ describe('資料格式', () => {
   ]
   it('CSV 來回一致（逗號、引號、換行）', () =>
     expect(parseData(stringifyData(data, 'csv', { indent: 2, sort: false }), 'csv')).toEqual(data))
-  it('CSV 自動判斷分隔符號', () => expect(parseCsv('a\tb\n1\t2')).toEqual([['a', 'b'], ['1', '2']]))
+  it('CSV 自動判斷分隔符號', () =>
+    expect(parseCsv('a\tb\n1\t2')).toEqual([
+      ['a', 'b'],
+      ['1', '2'],
+    ]))
   it('JSON、YAML、TOML、XML 互轉', () => {
     const v = { server: { host: 'localhost', port: 8080 }, on: true }
     for (const f of ['json', 'yaml', 'toml'] as const)
@@ -85,7 +90,9 @@ describe('資料格式', () => {
     expect(() => stringifyData([1], 'toml', { indent: 2, sort: false })).toThrow(FormatError)
   })
   it('欄位排序含巢狀', () =>
-    expect(stringifyData({ b: { d: 1, c: 2 }, a: 0 }, 'json', { indent: 0, sort: true })).toBe('{"a":0,"b":{"c":2,"d":1}}'))
+    expect(stringifyData({ b: { d: 1, c: 2 }, a: 0 }, 'json', { indent: 0, sort: true })).toBe(
+      '{"a":0,"b":{"c":2,"d":1}}',
+    ))
 })
 
 describe('統計與切句', () => {
@@ -101,11 +108,14 @@ describe('統計與切句', () => {
     const s = textStats('')
     expect([s.chars, s.lines, s.paragraphs, s.sentences]).toEqual([0, 0, 0, 0])
   })
-  it('斷詞：中文逐字、英文逐詞', () => expect(tokenize('改 word 好')).toEqual(['改', ' ', 'word', ' ', '好']))
+  it('斷詞：中文逐字、英文逐詞', () =>
+    expect(tokenize('改 word 好')).toEqual(['改', ' ', 'word', ' ', '好']))
   it('切句保留標點，過長再切', () => {
     expect(sentences('你好。再見！\n第三句')).toEqual(['你好。', '再見！', '第三句'])
     expect(sentences('很長，'.repeat(100)).every((x) => x.length <= 141)).toBe(true)
   })
   it('docx 文字', () =>
-    expect(docxText('<w:p><w:r><w:t>一&amp;二</w:t></w:r></w:p><w:p><w:t>三</w:t></w:p>')).toBe('一&二\n三'))
+    expect(docxText('<w:p><w:r><w:t>一&amp;二</w:t></w:r></w:p><w:p><w:t>三</w:t></w:p>')).toBe(
+      '一&二\n三',
+    ))
 })

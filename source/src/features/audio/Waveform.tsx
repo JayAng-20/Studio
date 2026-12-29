@@ -41,7 +41,10 @@ export function Waveform({
     const ro = new ResizeObserver(() => setWidth(Math.max(200, el.clientWidth)))
     ro.observe(el)
     const mo = new MutationObserver(() => setTheme((n) => n + 1))
-    mo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'data-module'] })
+    mo.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ['data-theme', 'data-module'],
+    })
     return () => {
       ro.disconnect()
       mo.disconnect()
@@ -104,7 +107,8 @@ export function Waveform({
     let raf = 0
     const loop = () => {
       raf = requestAnimationFrame(loop)
-      if (head.current) head.current.style.transform = `translateX(${(position() / (total || 1)) * full}px)`
+      if (head.current)
+        head.current.style.transform = `translateX(${(position() / (total || 1)) * full}px)`
     }
     loop()
     return () => cancelAnimationFrame(raf)
@@ -115,7 +119,10 @@ export function Waveform({
     const x = e.clientX - el.getBoundingClientRect().left + el.scrollLeft
     return Math.max(0, Math.min(total, (x / full) * total))
   }
-  const marks = Array.from({ length: Math.min(200, Math.ceil(8 * zoom)) + 1 }, (_, i, a = Math.min(200, Math.ceil(8 * zoom))) => (total * i) / a)
+  const marks = Array.from(
+    { length: Math.min(200, Math.ceil(8 * zoom)) + 1 },
+    (_, i, a = Math.min(200, Math.ceil(8 * zoom))) => (total * i) / a,
+  )
   return (
     <div
       ref={scroller}
@@ -150,16 +157,31 @@ export function Waveform({
       onPointerCancel={() => (drag.current = null)}
     >
       <div className="relative h-[190px]" style={{ width: full }}>
-        <canvas ref={canvas} className="sticky left-0 block h-[164px]" style={{ width }} aria-hidden />
+        <canvas
+          ref={canvas}
+          className="sticky left-0 block h-[164px]"
+          style={{ width }}
+          aria-hidden
+        />
         {selection && (
           <div
             aria-hidden
             className="pointer-events-none absolute top-0 h-[164px] border-x-2 border-accent bg-[color-mix(in_srgb,var(--accent)_16%,transparent)]"
-            style={{ left: (selection[0] / total) * full, width: ((selection[1] - selection[0]) / total) * full }}
+            style={{
+              left: (selection[0] / total) * full,
+              width: ((selection[1] - selection[0]) / total) * full,
+            }}
           />
         )}
-        <div ref={head} aria-hidden className="pointer-events-none absolute left-0 top-0 h-[164px] w-0.5 bg-danger" />
-        <div aria-hidden className="absolute inset-x-0 bottom-0 h-5 text-[11px] tabular-nums text-text-3">
+        <div
+          ref={head}
+          aria-hidden
+          className="pointer-events-none absolute left-0 top-0 h-[164px] w-0.5 bg-danger"
+        />
+        <div
+          aria-hidden
+          className="absolute inset-x-0 bottom-0 h-5 text-[11px] tabular-nums text-text-3"
+        >
           {marks.slice(0, -1).map((m) => (
             <span key={m} className="absolute" style={{ left: (m / total) * full + 2 }}>
               {formatTime(m, { tenths: total / marks.length < 3 })}

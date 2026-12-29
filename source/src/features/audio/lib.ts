@@ -63,14 +63,23 @@ export interface Effects {
   /** 分貝 */
   gain: number
 }
-export const noEffects: Effects = { denoise: 0, loudness: 0, silence: false, karaoke: false, speed: 1, gain: 0 }
+export const noEffects: Effects = {
+  denoise: 0,
+  loudness: 0,
+  silence: false,
+  karaoke: false,
+  speed: 1,
+  gain: 0,
+}
 
 export function buildFilters(e: Effects, measured?: LoudnessInfo | null): string[] {
   const f: string[] = []
   if (e.denoise) f.push('highpass=f=70', `afftdn=nr=${[0, 8, 14, 24][e.denoise]}:nf=-40:tn=1`)
   if (e.karaoke) f.push('pan=stereo|c0=0.5*c0-0.5*c1|c1=0.5*c1-0.5*c0')
   if (e.silence)
-    f.push('silenceremove=start_periods=1:start_threshold=-45dB:stop_periods=-1:stop_duration=0.5:stop_threshold=-45dB')
+    f.push(
+      'silenceremove=start_periods=1:start_threshold=-45dB:stop_periods=-1:stop_duration=0.5:stop_threshold=-45dB',
+    )
   f.push(...atempoChain(e.speed))
   if (e.gain) f.push(`volume=${e.gain}dB`)
   if (e.loudness) {
@@ -194,10 +203,28 @@ export function peaks(buf: Pcm, perSecond = 200): Float32Array {
 
 /* ---------- 標籤 ---------- */
 
-export const TAG_KEYS = ['title', 'artist', 'album', 'album_artist', 'date', 'track', 'genre', 'comment'] as const
+export const TAG_KEYS = [
+  'title',
+  'artist',
+  'album',
+  'album_artist',
+  'date',
+  'track',
+  'genre',
+  'comment',
+] as const
 export type TagKey = (typeof TAG_KEYS)[number]
 export type Tags = Record<TagKey, string>
-export const emptyTags = (): Tags => ({ title: '', artist: '', album: '', album_artist: '', date: '', track: '', genre: '', comment: '' })
+export const emptyTags = (): Tags => ({
+  title: '',
+  artist: '',
+  album: '',
+  album_artist: '',
+  date: '',
+  track: '',
+  genre: '',
+  comment: '',
+})
 
 export const pickTags = (m: Record<string, string>): Tags => {
   const t = emptyTags()

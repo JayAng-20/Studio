@@ -326,7 +326,7 @@ export function Stage({
         preload="metadata"
       />
       {audio && item && <AudioView item={item} />}
-      <SubtitleLayer />
+      {!audio && <SubtitleLayer />}
       <GestureLayer />
       <BigPlay />
       <CenterFlash />

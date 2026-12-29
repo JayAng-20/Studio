@@ -1,18 +1,31 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest'
 import { centerCrop, fitRect, limitSize, splitRanges, videoBitrate } from '@/lib/media/plan'
-import { atempoChain, parseDuration, parseFFMetadata, parseLogTime, parseLoudnorm } from '@/lib/media/probe'
+import {
+  atempoChain,
+  parseDuration,
+  parseFFMetadata,
+  parseLogTime,
+  parseLoudnorm,
+} from '@/lib/media/probe'
 import { StreamResampler, TimeStretch } from '@/lib/media/stretch'
 
 const sine = (hz: number, rate: number, sec: number) =>
-  Float32Array.from({ length: Math.round(rate * sec) }, (_, i) => 0.5 * Math.sin((2 * Math.PI * hz * i) / rate))
+  Float32Array.from(
+    { length: Math.round(rate * sec) },
+    (_, i) => 0.5 * Math.sin((2 * Math.PI * hz * i) / rate),
+  )
 /** 以過零次數估計頻率 */
 const freq = (x: Float32Array, rate: number) => {
   let n = 0
   for (let i = 1; i < x.length; i++) if (x[i - 1] < 0 && x[i] >= 0) n++
   return (n * rate) / x.length
 }
-const feed = (p: { push(d: Float32Array[]): Float32Array[]; flush(): Float32Array[] }, x: Float32Array, size: number) => {
+const feed = (
+  p: { push(d: Float32Array[]): Float32Array[]; flush(): Float32Array[] },
+  x: Float32Array,
+  size: number,
+) => {
   const out: number[] = []
   for (let i = 0; i < x.length; i += size) out.push(...p.push([x.slice(i, i + size)])[0])
   out.push(...p.flush()[0])
@@ -40,7 +53,8 @@ describe('重新取樣', () => {
     for (let i = 100; i < 47000; i++) worst = Math.max(worst, Math.abs(a[i] - b[i]))
     expect(worst).toBeLessThan(1e-4)
     let err = 0
-    for (let i = 100; i < 47000; i++) err = Math.max(err, Math.abs(a[i] - 0.5 * Math.sin((2 * Math.PI * 1000 * i) / 48000)))
+    for (let i = 100; i < 47000; i++)
+      err = Math.max(err, Math.abs(a[i] - 0.5 * Math.sin((2 * Math.PI * 1000 * i) / 48000)))
     expect(err).toBeLessThan(0.01)
   })
 })
@@ -59,7 +73,8 @@ describe('尺寸換算', () => {
     expect(splitRanges(9, 'parts', 3)).toHaveLength(3)
     expect(splitRanges(0, 'length', 4)).toEqual([])
   })
-  it('畫質越高位元率越高', () => expect(videoBitrate(1920, 1080, 30, 5)).toBeGreaterThan(videoBitrate(1920, 1080, 30, 1)))
+  it('畫質越高位元率越高', () =>
+    expect(videoBitrate(1920, 1080, 30, 5)).toBeGreaterThan(videoBitrate(1920, 1080, 30, 1)))
 })
 
 describe('ffmpeg 記錄', () => {
@@ -68,11 +83,24 @@ describe('ffmpeg 記錄', () => {
     expect(parseDuration(['  Duration: 01:00:01.25, start'])).toBe(3601.25)
   })
   it('標籤：跳脫字元、跨行、忽略章節', () => {
-    const m = parseFFMetadata(';FFMETADATA1\ntitle=a\\=b\\;c\nlyrics=第一行\\\n第二行\nARTIST=X\n[CHAPTER]\ntitle=no\n')
+    const m = parseFFMetadata(
+      ';FFMETADATA1\ntitle=a\\=b\\;c\nlyrics=第一行\\\n第二行\nARTIST=X\n[CHAPTER]\ntitle=no\n',
+    )
     expect(m).toEqual({ title: 'a=b;c', lyrics: '第一行\n第二行', artist: 'X' })
   })
   it('響度資訊', () =>
-    expect(parseLoudnorm(['x', '{', '"input_i" : "-20.5",', '"input_tp" : "-3.0",', '"input_lra" : "1",', '"input_thresh" : "-30",', '"target_offset" : "0.1"', '}'])?.input_i).toBe(-20.5))
+    expect(
+      parseLoudnorm([
+        'x',
+        '{',
+        '"input_i" : "-20.5",',
+        '"input_tp" : "-3.0",',
+        '"input_lra" : "1",',
+        '"input_thresh" : "-30",',
+        '"target_offset" : "0.1"',
+        '}',
+      ])?.input_i,
+    ).toBe(-20.5))
   it('變速拆段', () => {
     expect(atempoChain(4)).toEqual(['atempo=2', 'atempo=2.0000'])
     expect(atempoChain(1)).toEqual([])

@@ -48,7 +48,8 @@ import {
 import { EditPreview } from './Preview'
 import { defaultEdit, useVideo, type ConvertTarget, type VideoItem, type VideoTab } from './store'
 
-const ACCEPT = 'video/*,.mp4,.m4v,.mov,.webm,.mkv,.avi,.wmv,.flv,.ts,.mts,.m2ts,.3gp,.ogv,.mpg,.mpeg'
+const ACCEPT =
+  'video/*,.mp4,.m4v,.mov,.webm,.mkv,.avi,.wmv,.flv,.ts,.mts,.m2ts,.3gp,.ogv,.mpg,.mpeg'
 const TABS: VideoTab[] = ['convert', 'edit', 'merge', 'split', 'sheet']
 
 export default function VideoPage() {
@@ -107,7 +108,9 @@ export default function VideoPage() {
           <JobStage
             job={job}
             module="video"
-            targets={tab === 'sheet' ? ['tools', 'convert'] : ['player', 'gif', 'subtitle', 'video']}
+            targets={
+              tab === 'sheet' ? ['tools', 'convert'] : ['player', 'gif', 'subtitle', 'video']
+            }
             originalSize={tab === 'convert' ? total : undefined}
           >
             {tab === 'convert' && <ConvertView job={job} add={add} />}
@@ -138,7 +141,15 @@ const describe = (i: VideoItem) => {
     .join('・')
 }
 
-function ItemRow({ item, handle, pickable }: { item: VideoItem; handle?: ReactNode; pickable?: boolean }) {
+function ItemRow({
+  item,
+  handle,
+  pickable,
+}: {
+  item: VideoItem
+  handle?: ReactNode
+  pickable?: boolean
+}) {
   const t = useT()
   const active = useVideo((s) => s.current === item.id) && pickable
   const body = (
@@ -152,7 +163,9 @@ function ItemRow({ item, handle, pickable }: { item: VideoItem; handle?: ReactNo
           {item.info === undefined ? t('video.list.reading') : describe(item)}
         </span>
         {item.info === null && (
-          <span className="mt-0.5 block text-caption text-warning-ink">{t('video.list.unknown')}</span>
+          <span className="mt-0.5 block text-caption text-warning-ink">
+            {t('video.list.unknown')}
+          </span>
         )}
       </span>
       {item.info && !item.info.audioCodec && <Badge>{t('video.list.noAudio')}</Badge>}
@@ -191,7 +204,15 @@ function ItemRow({ item, handle, pickable }: { item: VideoItem; handle?: ReactNo
   )
 }
 
-function ItemList({ add, pickable, sortable }: { add: ViewProps['add']; pickable?: boolean; sortable?: boolean }) {
+function ItemList({
+  add,
+  pickable,
+  sortable,
+}: {
+  add: ViewProps['add']
+  pickable?: boolean
+  sortable?: boolean
+}) {
   const t = useT()
   const items = useVideo((s) => s.items)
   return (
@@ -208,7 +229,12 @@ function ItemList({ add, pickable, sortable }: { add: ViewProps['add']; pickable
         items.map((i) => <ItemRow key={i.id} item={i} pickable={pickable && items.length > 1} />)
       )}
       <div className="flex flex-wrap items-center gap-2">
-        <AddFilesButton onFiles={(f) => void add(f)} accept={ACCEPT} size="sm" label={t('video.list.add')} />
+        <AddFilesButton
+          onFiles={(f) => void add(f)}
+          accept={ACCEPT}
+          size="sm"
+          label={t('video.list.add')}
+        />
         <Button size="sm" variant="ghost" onClick={() => useVideo.getState().clear()}>
           {t('common.clearAll')}
         </Button>
@@ -241,7 +267,10 @@ function QualityFields({ video = true }: { video?: boolean }) {
         onChange={(maxSide) => set({ maxSide })}
         options={[
           { value: '0', label: t('video.convert.keep') },
-          ...['3840', '2560', '1920', '1280', '854', '640'].map((v) => ({ value: v, label: `${v} px` })),
+          ...['3840', '2560', '1920', '1280', '854', '640'].map((v) => ({
+            value: v,
+            label: `${v} px`,
+          })),
         ]}
       />
       <Select
@@ -314,11 +343,17 @@ function ConvertView({ job, add }: ViewProps) {
                 onChange={(remux) => set({ remux })}
               />
               <QualityFields video={!o.remux} />
-              <Switch label={t('video.convert.mute')} checked={o.mute} onChange={(mute) => set({ mute })} />
+              <Switch
+                label={t('video.convert.mute')}
+                checked={o.mute}
+                onChange={(mute) => set({ mute })}
+              />
             </>
           )}
           <Button variant="primary" size="lg" disabled={reading} onClick={() => void run()}>
-            {items.length > 1 ? t('video.convert.startMany', { count: items.length }) : t('video.convert.start')}
+            {items.length > 1
+              ? t('video.convert.startMany', { count: items.length })
+              : t('video.convert.start')}
           </Button>
         </Panel>
       }
@@ -355,18 +390,33 @@ function EditView({ job, add }: ViewProps) {
         const [r] = await splitVideo(item.file, [{ start: e.start, end: e.end }], ctx)
         return [{ ...r, name: r.name.replace('part1', 'trimmed') }]
       }
-      return [await editVideo(item.file, info, e, { quality: o.quality, maxSide: Number(o.maxSide), fps: Number(o.fps) }, ctx)]
+      return [
+        await editVideo(
+          item.file,
+          info,
+          e,
+          { quality: o.quality, maxSide: Number(o.maxSide), fps: Number(o.fps) },
+          ctx,
+        ),
+      ]
     })
   return (
     <Workspace
       main={
         <div className="flex flex-col gap-4">
-          <EditPreview key={item.id} file={item.file} info={info} onTime={(x) => (now.current = x)} />
+          <EditPreview
+            key={item.id}
+            file={item.file}
+            info={info}
+            onTime={(x) => (now.current = x)}
+          />
           <div className="card flex flex-col gap-3 p-4">
             <div className="flex items-center justify-between gap-2">
               <span className="text-small font-semibold">{t('video.edit.range')}</span>
               <span className="text-caption tabular-nums text-text-2">
-                {t('video.edit.keepLen', { value: formatTime((e.end - e.start) / e.speed, { tenths: true }) })}
+                {t('video.edit.keepLen', {
+                  value: formatTime((e.end - e.start) / e.speed, { tenths: true }),
+                })}
               </span>
             </div>
             <RangeSlider
@@ -399,10 +449,16 @@ function EditView({ job, add }: ViewProps) {
                 step={0.1}
                 onChange={(end) => set({ end })}
               />
-              <Button size="sm" onClick={() => now.current < e.end - 0.1 && set({ start: now.current })}>
+              <Button
+                size="sm"
+                onClick={() => now.current < e.end - 0.1 && set({ start: now.current })}
+              >
                 {t('video.edit.setStart')}
               </Button>
-              <Button size="sm" onClick={() => now.current > e.start + 0.1 && set({ end: now.current })}>
+              <Button
+                size="sm"
+                onClick={() => now.current > e.start + 0.1 && set({ end: now.current })}
+              >
                 {t('video.edit.setEnd')}
               </Button>
             </div>
@@ -435,7 +491,10 @@ function EditView({ job, add }: ViewProps) {
             label={t('video.edit.aspect')}
             value={e.aspect}
             onChange={(aspect) => set({ aspect })}
-            options={Object.keys(ASPECTS).map((v) => ({ value: v, label: v === 'free' ? t('video.edit.free') : v }))}
+            options={Object.keys(ASPECTS).map((v) => ({
+              value: v,
+              label: v === 'free' ? t('video.edit.free') : v,
+            }))}
           />
           {e.aspect !== 'free' && <CropPosition info={info} />}
           <h3 className="text-h3 font-semibold">{t('video.edit.sound')}</h3>
@@ -461,7 +520,11 @@ function EditView({ job, add }: ViewProps) {
               format={(v) => `${Math.round(v * 100)}%`}
             />
           )}
-          <Switch label={t('video.convert.mute')} checked={e.mute} onChange={(mute) => set({ mute })} />
+          <Switch
+            label={t('video.convert.mute')}
+            checked={e.mute}
+            onChange={(mute) => set({ mute })}
+          />
           <SliderField
             label={t('video.edit.fadeIn')}
             value={e.fadeIn}
@@ -482,7 +545,12 @@ function EditView({ job, add }: ViewProps) {
           />
           <h3 className="text-h3 font-semibold">{t('video.convert.title')}</h3>
           {trimOnly && !e.mute && (
-            <Switch label={t('video.edit.fast')} description={t('video.edit.fastHint')} checked={fast} onChange={setFast} />
+            <Switch
+              label={t('video.edit.fast')}
+              description={t('video.edit.fastHint')}
+              checked={fast}
+              onChange={setFast}
+            />
           )}
           {!(fast && trimOnly && !e.mute) && (
             <>
@@ -517,9 +585,25 @@ function CropPosition({ info }: { info: MediaInfo }) {
   const ratio = ASPECTS[e.aspect] ?? src
   if (Math.abs(ratio - src) < 0.005) return null
   return ratio < src ? (
-    <SliderField label={t('video.edit.posX')} value={e.cropX} min={0} max={1} step={0.01} onChange={(cropX) => set({ cropX })} format={(v) => `${Math.round(v * 100)}%`} />
+    <SliderField
+      label={t('video.edit.posX')}
+      value={e.cropX}
+      min={0}
+      max={1}
+      step={0.01}
+      onChange={(cropX) => set({ cropX })}
+      format={(v) => `${Math.round(v * 100)}%`}
+    />
   ) : (
-    <SliderField label={t('video.edit.posY')} value={e.cropY} min={0} max={1} step={0.01} onChange={(cropY) => set({ cropY })} format={(v) => `${Math.round(v * 100)}%`} />
+    <SliderField
+      label={t('video.edit.posY')}
+      value={e.cropY}
+      min={0}
+      max={1}
+      step={0.01}
+      onChange={(cropY) => set({ cropY })}
+      format={(v) => `${Math.round(v * 100)}%`}
+    />
   )
 }
 
@@ -541,7 +625,11 @@ function MergeView({ job, add }: ViewProps) {
       panel={
         <Panel title={t('video.convert.title')}>
           <QualityFields />
-          <Switch label={t('video.convert.mute')} checked={o.mute} onChange={(mute) => set({ mute })} />
+          <Switch
+            label={t('video.convert.mute')}
+            checked={o.mute}
+            onChange={(mute) => set({ mute })}
+          />
           <p className="text-caption tabular-nums text-text-3">
             {items.length < 2
               ? t('video.merge.need')
@@ -553,7 +641,16 @@ function MergeView({ job, add }: ViewProps) {
             disabled={items.length < 2 || reading}
             onClick={() =>
               void job.start(t('video.merge.task', { count: items.length }), async (ctx) => [
-                await mergeVideos(items, { quality: o.quality, maxSide: Number(o.maxSide), fps: Number(o.fps), mute: o.mute }, ctx),
+                await mergeVideos(
+                  items,
+                  {
+                    quality: o.quality,
+                    maxSide: Number(o.maxSide),
+                    fps: Number(o.fps),
+                    mute: o.mute,
+                  },
+                  ctx,
+                ),
               ])
             }
           >
@@ -572,7 +669,11 @@ function SplitView({ job, add }: ViewProps) {
   const set = useVideo((s) => s.setOptions)
   if (!item) return null
   const duration = item.info?.duration ?? 0
-  const ranges = splitRanges(duration, o.splitMode, o.splitMode === 'length' ? o.splitLength : o.splitParts)
+  const ranges = splitRanges(
+    duration,
+    o.splitMode,
+    o.splitMode === 'length' ? o.splitLength : o.splitParts,
+  )
   const ok = ranges.length > 0 && ranges.length <= 200
   return (
     <Workspace
@@ -590,14 +691,29 @@ function SplitView({ job, add }: ViewProps) {
             ]}
           />
           {o.splitMode === 'length' ? (
-            <NumberField label={t('video.split.length')} value={o.splitLength} min={1} max={36000} onChange={(splitLength) => set({ splitLength })} />
+            <NumberField
+              label={t('video.split.length')}
+              value={o.splitLength}
+              min={1}
+              max={36000}
+              onChange={(splitLength) => set({ splitLength })}
+            />
           ) : (
-            <NumberField label={t('video.split.parts')} value={o.splitParts} min={2} max={200} onChange={(splitParts) => set({ splitParts })} />
+            <NumberField
+              label={t('video.split.parts')}
+              value={o.splitParts}
+              min={2}
+              max={200}
+              onChange={(splitParts) => set({ splitParts })}
+            />
           )}
           {duration > 0 ? (
             <p className={cn('text-caption tabular-nums', ok ? 'text-text-3' : 'text-warning-ink')}>
               {ok
-                ? t('video.split.plan', { count: ranges.length, value: formatTime(ranges[0].end - ranges[0].start) })
+                ? t('video.split.plan', {
+                    count: ranges.length,
+                    value: formatTime(ranges[0].end - ranges[0].start),
+                  })
                 : t('video.split.tooMany', { count: ranges.length })}
             </p>
           ) : (
@@ -613,11 +729,13 @@ function SplitView({ job, add }: ViewProps) {
             variant="primary"
             size="lg"
             disabled={!ok}
-            onClick={() => void job.start(t('video.split.task', { name: item.file.name }), (ctx) =>
-              o.splitExact && item.info
-                ? splitExact(item.file, item.info, ranges, o.quality, ctx)
-                : splitVideo(item.file, ranges, ctx),
-            )}
+            onClick={() =>
+              void job.start(t('video.split.task', { name: item.file.name }), (ctx) =>
+                o.splitExact && item.info
+                  ? splitExact(item.file, item.info, ranges, o.quality, ctx)
+                  : splitVideo(item.file, ranges, ctx),
+              )
+            }
           >
             {t('video.split.start')}
           </Button>
@@ -638,13 +756,49 @@ function SheetView({ job, add }: ViewProps) {
       main={<ItemList add={add} pickable />}
       panel={
         <Panel title={t('video.tabs.sheet')}>
-          <p className="text-small text-text-2">{t('video.sheet.hint', { count: o.cols * o.rows })}</p>
-          <SliderField label={t('video.sheet.cols')} value={o.cols} min={1} max={10} step={1} onChange={(cols) => set({ cols })} />
-          <SliderField label={t('video.sheet.rows')} value={o.rows} min={1} max={12} step={1} onChange={(rows) => set({ rows })} />
-          <SliderField label={t('video.sheet.width')} value={o.sheetWidth} min={800} max={6000} step={40} onChange={(sheetWidth) => set({ sheetWidth })} format={(v) => `${v} px`} />
-          <Switch label={t('video.sheet.stamps')} checked={o.stamps} onChange={(stamps) => set({ stamps })} />
-          <Switch label={t('video.sheet.header')} checked={o.header} onChange={(header) => set({ header })} />
-          <ColorPicker label={t('video.sheet.bg')} value={o.sheetBg} onChange={(sheetBg) => set({ sheetBg })} />
+          <p className="text-small text-text-2">
+            {t('video.sheet.hint', { count: o.cols * o.rows })}
+          </p>
+          <SliderField
+            label={t('video.sheet.cols')}
+            value={o.cols}
+            min={1}
+            max={10}
+            step={1}
+            onChange={(cols) => set({ cols })}
+          />
+          <SliderField
+            label={t('video.sheet.rows')}
+            value={o.rows}
+            min={1}
+            max={12}
+            step={1}
+            onChange={(rows) => set({ rows })}
+          />
+          <SliderField
+            label={t('video.sheet.width')}
+            value={o.sheetWidth}
+            min={800}
+            max={6000}
+            step={40}
+            onChange={(sheetWidth) => set({ sheetWidth })}
+            format={(v) => `${v} px`}
+          />
+          <Switch
+            label={t('video.sheet.stamps')}
+            checked={o.stamps}
+            onChange={(stamps) => set({ stamps })}
+          />
+          <Switch
+            label={t('video.sheet.header')}
+            checked={o.header}
+            onChange={(header) => set({ header })}
+          />
+          <ColorPicker
+            label={t('video.sheet.bg')}
+            value={o.sheetBg}
+            onChange={(sheetBg) => set({ sheetBg })}
+          />
           <Field label={t('video.sheet.format')}>
             <SegmentedControl<'jpeg' | 'png'>
               label={t('video.sheet.format')}
@@ -666,7 +820,15 @@ function SheetView({ job, add }: ViewProps) {
                 await contactSheet(
                   item.file,
                   item.info ?? null,
-                  { cols: o.cols, rows: o.rows, width: o.sheetWidth, stamps: o.stamps, header: o.header, background: o.sheetBg, format: o.sheetFormat },
+                  {
+                    cols: o.cols,
+                    rows: o.rows,
+                    width: o.sheetWidth,
+                    stamps: o.stamps,
+                    header: o.header,
+                    background: o.sheetBg,
+                    format: o.sheetFormat,
+                  },
                   ctx,
                 ),
               ])

@@ -7,6 +7,9 @@ import type { RepeatMode } from './playlist'
 
 export type SubBg = 'none' | 'shadow' | 'box'
 
+export const VISUALIZERS = ['bars', 'ring', 'wave', 'aurora', 'waterfall'] as const
+export type Visualizer = (typeof VISUALIZERS)[number]
+
 export interface SubStyle {
   /** 相對大小 0.6–2 */
   size: number
@@ -27,7 +30,7 @@ export interface PlayerPrefs {
   eqEnabled: boolean
   /** 5 段，−12 到 +12 dB */
   eqGains: number[]
-  visualizer: 'bars' | 'wave'
+  visualizer: Visualizer
   waveformOn: boolean
 }
 
@@ -88,7 +91,7 @@ export function sanitizePrefs(raw: unknown): PlayerPrefs {
     },
     eqEnabled: bool(raw.eqEnabled, d.eqEnabled),
     eqGains: gains,
-    visualizer: oneOf(raw.visualizer, ['bars', 'wave'] as const, d.visualizer),
+    visualizer: oneOf(raw.visualizer, VISUALIZERS, d.visualizer),
     waveformOn: bool(raw.waveformOn, d.waveformOn),
   }
 }

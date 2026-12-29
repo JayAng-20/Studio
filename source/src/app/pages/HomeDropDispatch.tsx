@@ -21,10 +21,7 @@ export function HomeDropDispatch({ children }: { children: ReactNode }) {
   const depth = useRef(0)
   const hasFiles = (e: DragEvent) => Array.from(e.dataTransfer.types || []).includes('Files')
 
-  const kinds = new Set(
-    (files ?? [])
-      .map((f) => fileKind(f)),
-  )
+  const kinds = new Set((files ?? []).map((f) => fileKind(f)))
   const kindLabel: TKey =
     kinds.size > 1
       ? 'home.kinds.mixed'

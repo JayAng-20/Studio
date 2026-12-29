@@ -45,7 +45,10 @@ function encodeTable(enc: LegacyEncoding): Map<string, number> {
 }
 
 /** 以舊式編碼輸出；編不出來的字回報在 missing，並以 ? 取代 */
-export function encodeLegacy(text: string, enc: LegacyEncoding): { bytes: Uint8Array<ArrayBuffer>; missing: string[] } {
+export function encodeLegacy(
+  text: string,
+  enc: LegacyEncoding,
+): { bytes: Uint8Array<ArrayBuffer>; missing: string[] } {
   const map = encodeTable(enc)
   const out: number[] = []
   const missing = new Set<string>()

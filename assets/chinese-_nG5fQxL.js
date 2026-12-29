@@ -1,0 +1,1 @@
+import{t as e}from"./preload-helper-BaNbYf_w.js";var t={s2twp:{from:`cn`,to:`twp`},s2t:{from:`cn`,to:`tw`},tw2sp:{from:`twp`,to:`cn`},t2s:{from:`tw`,to:`cn`}};async function n(n,r){let{Converter:i}=await e(async()=>{let{Converter:e}=await import(`./full-CYs3krCB.js`);return{Converter:e}},[],import.meta.url);return i(t[r])(n)}export{t as CONVERTERS,n as convertChinese};

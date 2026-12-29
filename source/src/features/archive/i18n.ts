@@ -54,7 +54,8 @@ export const zh = {
     l5: '一般',
     l9: '最小',
     password: '密碼（可不填）',
-    passwordHint: '使用 AES‑256 加密。密碼忘記就打不開，請另外記下。Windows 內建的解壓縮不支援這種加密，要用 7‑Zip 之類的程式開。',
+    passwordHint:
+      '使用 AES‑256 加密。密碼忘記就打不開，請另外記下。Windows 內建的解壓縮不支援這種加密，要用 7‑Zip 之類的程式開。',
     passwordHint7z: '使用 AES‑256 加密。密碼忘記就打不開，請另外記下。',
     asciiOnly: 'ZIP 的密碼只能用英文字母、數字與半形符號。想用中文密碼請改選 7z。',
     hideNames: '連檔名也加密',
@@ -75,7 +76,8 @@ export const en: DeepString<typeof zh> = {
     formats: 'ZIP, 7z, RAR, TAR, GZ, XZ, ZST, ISO, CAB and more',
     hint: 'Look inside first, then extract only what you need. For split archives, drop all parts together.',
     reading: 'Reading archive…',
-    badFormat: 'This file could not be opened. It may not be an archive, may be damaged, or some parts may be missing.',
+    badFormat:
+      'This file could not be opened. It may not be an archive, may be damaged, or some parts may be missing.',
     damaged: 'Some files could not be extracted. The archive may be damaged or incomplete.',
     items: '{count} files, {size} unpacked',
     root: 'All',
@@ -87,13 +89,15 @@ export const en: DeepString<typeof zh> = {
     more: 'Show {count} more',
     encrypted: 'Encrypted',
     encoding: 'File name encoding',
-    encodingHint: 'This ZIP stores names in a legacy encoding. If they look garbled, try another one.',
+    encodingHint:
+      'This ZIP stores names in a legacy encoding. If they look garbled, try another one.',
     extractAll: 'Extract all',
     extractSome: 'Extract {count} selected',
     task: 'Extract: {name}',
     another: 'Open another',
     toFolder: 'Save to folder',
-    toFolderHint: 'Keeps the folder structure. Files with the same name get a number and are never overwritten.',
+    toFolderHint:
+      'Keeps the folder structure. Files with the same name get a number and are never overwritten.',
     savedFolder: 'Saved {count} files',
     saveFailed: 'Could not save. Check disk space and folder permissions, then try again.',
     noPreview: 'No preview for this type. Extract it and open it in a suitable app.',
@@ -122,9 +126,11 @@ export const en: DeepString<typeof zh> = {
     l5: 'Normal',
     l9: 'Smallest',
     password: 'Password (optional)',
-    passwordHint: 'Encrypted with AES‑256. There is no way to open it without the password. The built-in Windows extractor does not support this; use an app like 7‑Zip.',
+    passwordHint:
+      'Encrypted with AES‑256. There is no way to open it without the password. The built-in Windows extractor does not support this; use an app like 7‑Zip.',
     passwordHint7z: 'Encrypted with AES‑256. There is no way to open it without the password.',
-    asciiOnly: 'ZIP passwords can only use English letters, digits and symbols. Choose 7z for other characters.',
+    asciiOnly:
+      'ZIP passwords can only use English letters, digits and symbols. Choose 7z for other characters.',
     hideNames: 'Encrypt file names too',
     split: 'Split into parts',
     splitSize: 'Part size (MB)',

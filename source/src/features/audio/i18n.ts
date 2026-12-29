@@ -114,7 +114,8 @@ export const en: DeepString<typeof zh> = {
     other: 'Open another file',
     start: 'Export audio',
     task: 'Edit audio: {name}',
-    previewNote: 'Playback includes cuts and fades. Noise reduction, loudness and other effects are applied on export.',
+    previewNote:
+      'Playback includes cuts and fades. Noise reduction, loudness and other effects are applied on export.',
     keyPlay: 'Play / pause',
     keyCut: 'Delete selection',
   },
@@ -133,7 +134,8 @@ export const en: DeepString<typeof zh> = {
     silence: 'Remove silence',
     silenceHint: 'Cuts quiet gaps longer than half a second.',
     karaoke: 'Reduce vocals',
-    karaokeHint: 'Cancels sound that is identical in both channels. Results vary, bass may get weaker, and mono files do not work.',
+    karaokeHint:
+      'Cancels sound that is identical in both channels. Results vary, bass may get weaker, and mono files do not work.',
     speed: 'Speed (keeps pitch)',
     gain: 'Volume',
   },
@@ -159,7 +161,8 @@ export const en: DeepString<typeof zh> = {
     removeCover: 'Remove cover',
     coverUnsupported: 'This format does not support covers.',
     applyAll: 'Apply album info to all',
-    applyAllHint: 'Copies artist, album, album artist, year, genre and cover to every track in the list.',
+    applyAllHint:
+      'Copies artist, album, album artist, year, genre and cover to every track in the list.',
     applied: 'Applied to {count} tracks',
     reading: 'Reading tags…',
     readFailed: 'Could not read the tags of “{name}”. The file may be damaged.',

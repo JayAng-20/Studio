@@ -4,9 +4,16 @@ export const zh = {
   drop: {
     title: '把影片拖到這裡',
     formats: 'MP4、MOV、WebM、MKV、AVI、WMV 等',
-    hint: '全部在你的瀏覽器裡處理；支援硬體加速時，轉檔速度接近影片長度的數倍。',
+    hint: '全部在你的瀏覽器裡處理；瀏覽器支援硬體加速時會快很多。',
   },
-  tabs: { label: '影片工具分頁', convert: '轉檔', edit: '剪輯', merge: '合併', split: '分割', sheet: '縮圖總覽' },
+  tabs: {
+    label: '影片工具分頁',
+    convert: '轉檔',
+    edit: '剪輯',
+    merge: '合併',
+    split: '分割',
+    sheet: '縮圖總覽',
+  },
   list: {
     add: '加入影片',
     reading: '讀取中…',
@@ -106,13 +113,21 @@ export const en: DeepString<typeof zh> = {
   drop: {
     title: 'Drop videos here',
     formats: 'MP4, MOV, WebM, MKV, AVI, WMV and more',
-    hint: 'Everything runs in your browser. With hardware acceleration, converting is several times faster than real time.',
+    hint: 'Everything runs in your browser. It is much faster when your browser supports hardware acceleration.',
   },
-  tabs: { label: 'Video tool tabs', convert: 'Convert', edit: 'Edit', merge: 'Merge', split: 'Split', sheet: 'Contact sheet' },
+  tabs: {
+    label: 'Video tool tabs',
+    convert: 'Convert',
+    edit: 'Edit',
+    merge: 'Merge',
+    split: 'Split',
+    sheet: 'Contact sheet',
+  },
   list: {
     add: 'Add videos',
     reading: 'Reading…',
-    unknown: 'Your browser cannot read this format, so the built-in converter will handle it. That is slower.',
+    unknown:
+      'Your browser cannot read this format, so the built-in converter will handle it. That is slower.',
     remove: 'Remove {name}',
     order: 'Drag to change the merge order',
     noAudio: 'No audio',
@@ -123,7 +138,8 @@ export const en: DeepString<typeof zh> = {
     groupVideo: 'Video',
     groupAudio: 'Audio only',
     remux: 'Avoid re-encoding when possible',
-    remuxHint: 'Only swaps the container: fast, with identical quality. Incompatible codecs are still re-encoded.',
+    remuxHint:
+      'Only swaps the container: fast, with identical quality. Incompatible codecs are still re-encoded.',
     quality: 'Quality',
     q1: 'Smallest',
     q2: 'Smaller',
@@ -141,8 +157,10 @@ export const en: DeepString<typeof zh> = {
   },
   edit: {
     preview: 'Edit preview',
-    noPreview: 'Your browser cannot play this video directly, so there is no preview. You can still export it.',
-    noInfo: 'The length of this video is unknown, so it cannot be edited. Convert it to MP4 in the Convert tab first.',
+    noPreview:
+      'Your browser cannot play this video directly, so there is no preview. You can still export it.',
+    noInfo:
+      'The length of this video is unknown, so it cannot be edited. Convert it to MP4 in the Convert tab first.',
     range: 'Part to keep',
     from: 'Start (s)',
     to: 'End (s)',
@@ -163,7 +181,8 @@ export const en: DeepString<typeof zh> = {
     fadeOut: 'Fade out',
     seconds: '{value} s',
     fast: 'Quick cut (no re-encoding)',
-    fastHint: 'Identical quality. The start snaps to the previous keyframe, so it may begin a few seconds early.',
+    fastHint:
+      'Identical quality. The start snaps to the previous keyframe, so it may begin a few seconds early.',
     size: 'Output {w} × {h}',
     start: 'Export video',
     task: 'Edit: {name}',

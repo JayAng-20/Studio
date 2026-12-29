@@ -36,7 +36,12 @@ export class FFmpegError extends Error {
     public code: number,
     public log: string[],
   ) {
-    super(log.filter((l) => /error|invalid|not |fail/i.test(l)).slice(-3).join('\n') || `ffmpeg ${code}`)
+    super(
+      log
+        .filter((l) => /error|invalid|not |fail/i.test(l))
+        .slice(-3)
+        .join('\n') || `ffmpeg ${code}`,
+    )
     this.name = 'FFmpegError'
   }
 }

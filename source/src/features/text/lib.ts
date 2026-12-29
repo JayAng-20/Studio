@@ -13,18 +13,35 @@ export const actions = {
       .replace(new RegExp(`([${CJK}])([A-Za-z0-9@#$%&=+])`, 'gu'), '$1 $2')
       .replace(new RegExp(`([A-Za-z0-9%!?=+)])([${CJK}])`, 'gu'), '$1 $2'),
   toHalf: (s: string) =>
-    s.replace(/[\uff01-\uff5e]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0xfee0)).replace(/\u3000/g, ' '),
+    s
+      .replace(/[\uff01-\uff5e]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0xfee0))
+      .replace(/\u3000/g, ' '),
   toFull: (s: string) =>
-    s.replace(/[!-~]/g, (c) => String.fromCharCode(c.charCodeAt(0) + 0xfee0)).replace(/ /g, '\u3000'),
+    s
+      .replace(/[!-~]/g, (c) => String.fromCharCode(c.charCodeAt(0) + 0xfee0))
+      .replace(/ /g, '\u3000'),
   punctuation: (s: string) => {
-    const map: Record<string, string> = { ',': '，', ';': '；', ':': '：', '?': '？', '!': '！', '.': '。' }
-    let out = s.replace(new RegExp(`(?<=[${CJK}])([,;:?!.])\\s?(?=[${CJK}]|\\n|$|[「『（])`, 'gu'), (_m, p: string) => map[p])
+    const map: Record<string, string> = {
+      ',': '，',
+      ';': '；',
+      ':': '：',
+      '?': '？',
+      '!': '！',
+      '.': '。',
+    }
+    let out = s.replace(
+      new RegExp(`(?<=[${CJK}])([,;:?!.])\\s?(?=[${CJK}]|\\n|$|[「『（])`, 'gu'),
+      (_m, p: string) => map[p],
+    )
     out = out.replace(new RegExp(`(?<=[${CJK}])\\(([^()\\n]*)\\)`, 'gu'), '（$1）')
     return out
   },
   upper: (s: string) => s.toUpperCase(),
   lower: (s: string) => s.toLowerCase(),
-  title: (s: string) => s.toLowerCase().replace(/(^|[^\p{L}\p{N}'’])(\p{L})/gu, (_m, a: string, b: string) => a + b.toUpperCase()),
+  title: (s: string) =>
+    s
+      .toLowerCase()
+      .replace(/(^|[^\p{L}\p{N}'’])(\p{L})/gu, (_m, a: string, b: string) => a + b.toUpperCase()),
   trim: (s: string) =>
     s
       .split('\n')
@@ -42,7 +59,11 @@ export const actions = {
         p
           .split('\n')
           .map((l) => l.trim())
-          .reduce((a, l) => (!a ? l : /[A-Za-z0-9,.;:]$/.test(a) && /^[A-Za-z0-9]/.test(l) ? `${a} ${l}` : a + l), ''),
+          .reduce(
+            (a, l) =>
+              !a ? l : /[A-Za-z0-9,.;:]$/.test(a) && /^[A-Za-z0-9]/.test(l) ? `${a} ${l}` : a + l,
+            '',
+          ),
       )
       .join('\n\n'),
   sort: (s: string) =>
@@ -62,15 +83,23 @@ export const actions = {
   base64Encode: (s: string) => {
     const b = new TextEncoder().encode(s)
     let bin = ''
-    for (let i = 0; i < b.length; i += 0x8000) bin += String.fromCharCode(...b.subarray(i, i + 0x8000))
+    for (let i = 0; i < b.length; i += 0x8000)
+      bin += String.fromCharCode(...b.subarray(i, i + 0x8000))
     return btoa(bin)
   },
   base64Decode: (s: string) => {
     const bin = atob(s.replace(/\s/g, '').replace(/-/g, '+').replace(/_/g, '/'))
-    return new TextDecoder('utf-8', { fatal: true }).decode(Uint8Array.from(bin, (c) => c.charCodeAt(0)))
+    return new TextDecoder('utf-8', { fatal: true }).decode(
+      Uint8Array.from(bin, (c) => c.charCodeAt(0)),
+    )
   },
   htmlEscape: (s: string) =>
-    s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'),
+    s
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;'),
   htmlUnescape: (s: string) =>
     s
       .replace(/&#x([0-9a-f]+);/gi, (_m, h: string) => String.fromCodePoint(parseInt(h, 16)))
@@ -83,11 +112,17 @@ export const actions = {
 } satisfies Record<string, (s: string) => string>
 export type ActionId = keyof typeof actions
 
-export const ACTION_GROUPS: Array<{ id: 'layout' | 'lines' | 'case' | 'encode'; items: ActionId[] }> = [
+export const ACTION_GROUPS: Array<{
+  id: 'layout' | 'lines' | 'case' | 'encode'
+  items: ActionId[]
+}> = [
   { id: 'layout', items: ['spacing', 'punctuation', 'toHalf', 'toFull', 'joinLines'] },
   { id: 'lines', items: ['trim', 'noBlank', 'unique', 'sort', 'reverseLines', 'number'] },
   { id: 'case', items: ['upper', 'lower', 'title'] },
-  { id: 'encode', items: ['urlEncode', 'urlDecode', 'base64Encode', 'base64Decode', 'htmlEscape', 'htmlUnescape'] },
+  {
+    id: 'encode',
+    items: ['urlEncode', 'urlDecode', 'base64Encode', 'base64Decode', 'htmlEscape', 'htmlUnescape'],
+  },
 ]
 
 /* ---------- 格式 ---------- */
@@ -130,7 +165,8 @@ export function parseCsv(text: string, sep = ''): string[][] {
 }
 
 const csvCell = (v: unknown) => {
-  const s = v === null || v === undefined ? '' : typeof v === 'object' ? JSON.stringify(v) : String(v)
+  const s =
+    v === null || v === undefined ? '' : typeof v === 'object' ? JSON.stringify(v) : String(v)
   return /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s
 }
 
@@ -192,7 +228,11 @@ function sortKeys(v: unknown): unknown {
   return v
 }
 
-export function stringifyData(raw: unknown, to: DataFormat, o: { indent: number; sort: boolean }): string {
+export function stringifyData(
+  raw: unknown,
+  to: DataFormat,
+  o: { indent: number; sort: boolean },
+): string {
   const v = o.sort ? sortKeys(raw) : raw
   if (to === 'json') return JSON.stringify(v, null, o.indent || undefined) ?? 'null'
   if (to === 'yaml') return dump(v, { indent: o.indent || 2, lineWidth: -1 })
@@ -201,16 +241,29 @@ export function stringifyData(raw: unknown, to: DataFormat, o: { indent: number;
     return stringifyToml(v as Record<string, unknown>)
   }
   if (to === 'xml') {
-    const obj = Array.isArray(v) ? { root: { item: v } } : v && typeof v === 'object' ? v : { root: v }
+    const obj = Array.isArray(v)
+      ? { root: { item: v } }
+      : v && typeof v === 'object'
+        ? v
+        : { root: v }
     const keys = Object.keys(obj as object).filter((k) => k !== '?xml')
     const root = keys.length === 1 ? obj : { root: obj }
-    return String(new XMLBuilder({ ...xmlOpts, format: o.indent > 0, indentBy: ' '.repeat(o.indent) }).build(root)).trim()
+    return String(
+      new XMLBuilder({ ...xmlOpts, format: o.indent > 0, indentBy: ' '.repeat(o.indent) }).build(
+        root,
+      ),
+    ).trim()
   }
   const rows = Array.isArray(v) ? v : null
-  if (!rows || !rows.length || rows.some((r) => !r || typeof r !== 'object')) throw new FormatError('table')
-  if (rows.every(Array.isArray)) return rows.map((r) => (r as unknown[]).map(csvCell).join(',')).join('\r\n')
+  if (!rows || !rows.length || rows.some((r) => !r || typeof r !== 'object'))
+    throw new FormatError('table')
+  if (rows.every(Array.isArray))
+    return rows.map((r) => (r as unknown[]).map(csvCell).join(',')).join('\r\n')
   const cols = [...new Set(rows.flatMap((r) => Object.keys(r as object)))]
-  return [cols.map(csvCell).join(','), ...rows.map((r) => cols.map((c) => csvCell((r as Record<string, unknown>)[c])).join(','))].join('\r\n')
+  return [
+    cols.map(csvCell).join(','),
+    ...rows.map((r) => cols.map((c) => csvCell((r as Record<string, unknown>)[c])).join(',')),
+  ].join('\r\n')
 }
 
 /* ---------- 統計 ---------- */
@@ -233,7 +286,11 @@ export interface Stats {
 }
 
 const STOP = new Set('我們 你們 他們 這個 那個 一個 因為 所以 但是 可以 沒有 以及'.split(' '))
-const STOP_WORDS = new Set('the and for are was with that this from have has you your not but they his her its our can will'.split(' '))
+const STOP_WORDS = new Set(
+  'the and for are was with that this from have has you your not but they his her its our can will'.split(
+    ' ',
+  ),
+)
 
 export function textStats(text: string): Stats {
   const count = (re: RegExp) => (text.match(re) ?? []).length
@@ -241,7 +298,10 @@ export function textStats(text: string): Stats {
   const words = count(/[\p{Script=Latin}][\p{Script=Latin}\p{M}'’-]*/gu)
   const numbers = count(/\d+(?:[.,]\d+)*/g)
   const freq = new Map<string, number>()
-  const seg = typeof Intl !== 'undefined' && 'Segmenter' in Intl ? new Intl.Segmenter('zh-Hant', { granularity: 'word' }) : null
+  const seg =
+    typeof Intl !== 'undefined' && 'Segmenter' in Intl
+      ? new Intl.Segmenter('zh-Hant', { granularity: 'word' })
+      : null
   if (seg)
     for (const s of seg.segment(text.slice(0, 200_000))) {
       if (!s.isWordLike) continue

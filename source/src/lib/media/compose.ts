@@ -166,7 +166,12 @@ export async function compose(o: ComposeOptions): Promise<Blob> {
   const codec = await pickVideoCodec(o.container, W, H)
   if (!codec) throw new Error('no-encoder')
 
-  const opened: Array<{ clip: Clip; input: Input; video: InputVideoTrack | null; audio: InputAudioTrack | null }> = []
+  const opened: Array<{
+    clip: Clip
+    input: Input
+    video: InputVideoTrack | null
+    audio: InputAudioTrack | null
+  }> = []
   const canvas = document.createElement('canvas')
   canvas.width = W
   canvas.height = H
@@ -262,7 +267,10 @@ export async function compose(o: ComposeOptions): Promise<Blob> {
             ctx.rotate((clip.rotate * Math.PI) / 180)
             sample.draw(ctx, -dw / 2, -dh / 2, dw, dh)
             ctx.restore()
-            const duration = Math.max(1 / 240, Math.min(sample.duration / clip.speed || minGap, len - local))
+            const duration = Math.max(
+              1 / 240,
+              Math.min(sample.duration / clip.speed || minGap, len - local),
+            )
             sample.close()
             o.overlay?.(ctx, W, H, at)
             await vs.add(at, Math.max(duration, 0.001))
@@ -298,7 +306,8 @@ export async function compose(o: ComposeOptions): Promise<Blob> {
                 const local = (written + i) / rate
                 let g = clip.volume
                 if (clip.fadeIn > 0 && local < clip.fadeIn) g *= local / clip.fadeIn
-                if (clip.fadeOut > 0 && len - local < clip.fadeOut) g *= (len - local) / clip.fadeOut
+                if (clip.fadeOut > 0 && len - local < clip.fadeOut)
+                  g *= (len - local) / clip.fadeOut
                 data[c * n + i] = Math.max(-1, Math.min(1, p[i] * g))
               }
             })
@@ -317,7 +326,10 @@ export async function compose(o: ComposeOptions): Promise<Blob> {
             written += n
           }
           let expected = clip.start
-          for await (const { buffer, timestamp } of new mb.AudioBufferSink(audio).buffers(clip.start, clip.end)) {
+          for await (const { buffer, timestamp } of new mb.AudioBufferSink(audio).buffers(
+            clip.start,
+            clip.end,
+          )) {
             check()
             const inRate = buffer.sampleRate
             const ch = Math.min(2, buffer.numberOfChannels)
@@ -325,11 +337,14 @@ export async function compose(o: ComposeOptions): Promise<Blob> {
             rs ??= new StreamResampler(inRate, rate)
             // 音軌比畫面晚開始或中間有缺口：補靜音，保持同步
             const gap = Math.round((timestamp - expected) * inRate)
-            if (gap > inRate * 0.02) await emit(rs.push(ts.push(Array.from({ length: ch }, () => new Float32Array(gap)))))
+            if (gap > inRate * 0.02)
+              await emit(rs.push(ts.push(Array.from({ length: ch }, () => new Float32Array(gap)))))
             const from = Math.max(0, Math.round((clip.start - timestamp) * inRate))
             const to = Math.min(buffer.length, Math.round((clip.end - timestamp) * inRate))
             if (to <= from) continue
-            const planes = Array.from({ length: ch }, (_, c) => buffer.getChannelData(c).slice(from, to))
+            const planes = Array.from({ length: ch }, (_, c) =>
+              buffer.getChannelData(c).slice(from, to),
+            )
             await emit(rs.push(ts.push(planes)))
             expected = timestamp + buffer.length / inRate
           }

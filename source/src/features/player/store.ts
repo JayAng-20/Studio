@@ -9,7 +9,7 @@ import type { TextEncodingName } from './logic/encoding'
 import type { Diagnosis } from './logic/formats'
 import type { RepeatMode } from './logic/playlist'
 import { DEFAULT_FRAME } from './logic/speed'
-import { PREF_KEYS, loadPrefs, savePrefs, type SubStyle } from './logic/prefs'
+import { PREF_KEYS, loadPrefs, savePrefs, type SubStyle, type Visualizer } from './logic/prefs'
 
 /** 啟動時讀回使用者偏好（壞資料自動退回預設） */
 const prefs = loadPrefs()
@@ -114,7 +114,7 @@ export interface PlayerState {
   eqEnabled: boolean
   eqGains: number[]
   waveformOn: boolean
-  visualizer: 'bars' | 'wave'
+  visualizer: Visualizer
   peaks: Record<string, Float32Array | 'busy' | 'error' | 'large'>
   webAudio: boolean
 

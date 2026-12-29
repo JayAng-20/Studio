@@ -1,7 +1,8 @@
 import './player.css'
 import { AnimatePresence, motion } from 'motion/react'
-import { Camera, Captions, Link2, Plus } from 'lucide-react'
+import { Camera, Captions, LayoutGrid, Link2, Plus } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
+import { useNavigate } from 'react-router'
 import {
   Badge,
   Button,
@@ -26,7 +27,7 @@ import { EmptyIllustration } from '@/design/illustrations'
 import { duration as dur, sec, spring } from '@/design/motion'
 import { splitExt } from '@/lib/filename'
 import { useIsDesktop, useIsMobile } from '@/lib/useMedia'
-import { useIncomingFiles } from '@/stores/fileBus'
+import { useFileBus, useIncomingFiles } from '@/stores/fileBus'
 import { useT } from '@/i18n'
 import { usePlayer, useCurrent, type PanelTab } from './store'
 import { addFiles, clearSnapshot, loadSubtitle, stopIdleTimer, takeSnapshot } from './actions'
@@ -86,6 +87,7 @@ function NowPlaying({ onLoadSub, onAdd }: { onLoadSub: () => void; onAdd: () => 
   const t = useT()
   const item = useCurrent()
   const paused = usePlayer((s) => s.paused)
+  const nav = useNavigate()
   if (!item) return null
   const title = item.meta?.title || splitExt(item.name).base
   const sub = item.meta?.artist || item.name
@@ -130,6 +132,22 @@ function NowPlaying({ onLoadSub, onAdd }: { onLoadSub: () => void; onAdd: () => 
               onClick={() => void takeSnapshot()}
             >
               <Camera size={16} aria-hidden />
+            </Button>
+          </Tooltip>
+        )}
+        {item.kind === 'video' && item.file && !item.noVideo && (
+          <Tooltip content={t('player.actions.sheet')}>
+            <Button
+              variant="secondary"
+              size="sm"
+              icon
+              aria-label={t('player.actions.sheet')}
+              onClick={() => {
+                useFileBus.getState().send('video', 'player', [item.file!], { tab: 'sheet' })
+                nav('/video')
+              }}
+            >
+              <LayoutGrid size={16} aria-hidden />
             </Button>
           </Tooltip>
         )}
@@ -299,7 +317,7 @@ export default function PlayerPage() {
         ref={subInput}
         type="file"
         multiple
-        accept=".srt,.vtt,text/vtt"
+        accept=".srt,.vtt,.ass,.ssa,.lrc,text/vtt"
         className="sr-only"
         tabIndex={-1}
         aria-hidden

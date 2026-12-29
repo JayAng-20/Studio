@@ -112,7 +112,8 @@ export const en: DeepString<typeof zh> = {
     sound: 'Play a sound at the end',
     notify: 'Allow desktop notifications',
     notifyOn: 'Desktop notifications are on',
-    notifyBlocked: 'Notifications are blocked. Allow them in the site settings next to the address bar.',
+    notifyBlocked:
+      'Notifications are blocked. Allow them in the site settings next to the address bar.',
     background: 'Keeps running while you use other tools; closing the tab stops it.',
     today: 'Focused today',
     week: 'Last 7 days',

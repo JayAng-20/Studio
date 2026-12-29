@@ -20,7 +20,11 @@ export async function createZip(
     const data = e.data instanceof Uint8Array ? e.data : new Uint8Array(await e.data.arrayBuffer())
     const name = dedupe(
       keepFolders
-        ? e.name.split('/').filter(Boolean).map((s) => sanitizeFilename(s)).join('/')
+        ? e.name
+            .split('/')
+            .filter(Boolean)
+            .map((s) => sanitizeFilename(s))
+            .join('/')
         : sanitizeFilename(e.name),
     )
     const compressed = /\.(jpe?g|png|webp|avif|gif|mp4|webm|zip|pdf|heic)$/i.test(name)

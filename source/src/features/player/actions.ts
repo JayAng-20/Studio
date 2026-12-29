@@ -14,12 +14,13 @@ import { usePlayer, selectCurrent, frameOf, type PlayItem, type SubtitleTrack } 
 import { applyEq, applyVolume, ensureGraph, webAudioSupported } from './audio'
 import { setA, setB, emptyAB, isComplete } from './logic/ab'
 import { decodeText, decodeWith, type TextEncodingName } from './logic/encoding'
-import { parseSubtitle } from './logic/subtitles'
+import { parseSubtitle, type Cue } from './logic/subtitles'
 import { frameStep as calcFrameStep, formatSpeed, stepSpeed } from './logic/speed'
 import { makeShuffleOrder, nextId, prevId, removeFromQueue, syncOrder } from './logic/playlist'
 import { fileTime, formatPrecise } from './logic/timecode'
 import { likelyUnsupported } from './logic/formats'
 import { readId3 } from './logic/id3'
+import { parseAny } from '@/features/subtitle/lib'
 
 const S = () => usePlayer.getState()
 
@@ -63,7 +64,12 @@ export function stopIdleTimer() {
 
 // ───────────── 檔案與清單 ─────────────
 
-const isSubtitle = (f: File) => /\.(srt|vtt)$/i.test(f.name)
+const isSubtitle = (f: File) => /\.(srt|vtt|ass|ssa|lrc)$/i.test(f.name)
+
+/** LRC 與 ASS 由字幕工作台的解析器處理 */
+function parseTrack(text: string, name: string): Cue[] {
+  return /\.(ass|ssa|lrc)$/i.test(name) ? parseAny(text, name) : parseSubtitle(text, name)
+}
 
 function makeItem(file: File): PlayItem {
   const kind = fileKind(file) === 'audio' ? 'audio' : 'video'
@@ -86,11 +92,44 @@ function makeItem(file: File): PlayItem {
   }
 }
 
+/** M4A、FLAC、OGG 的標籤與封面，以及各格式的內嵌歌詞 */
+async function readContainerTags(file: File) {
+  try {
+    const { openInput } = await import('@/lib/media/compose')
+    const input = await openInput(file)
+    try {
+      const m = await input.getMetadataTags()
+      const img = m.images?.find((i) => i.kind === 'coverFront') ?? m.images?.[0]
+      return {
+        title: m.title,
+        artist: m.artist,
+        album: m.album,
+        lyrics: m.lyrics,
+        picture: img ? { data: img.data, mime: img.mimeType } : undefined,
+      }
+    } finally {
+      input.dispose()
+    }
+  } catch {
+    return null
+  }
+}
+
 /** 讀 ID3（標題、演出者、封面）；失敗不影響播放 */
 async function loadMeta(item: PlayItem) {
   if (item.kind !== 'audio' || !item.file) return
   try {
-    const tags = await readId3(item.file)
+    const more = await readContainerTags(item.file)
+    if (more?.lyrics && /\[\d{1,3}:\d{2}/.test(more.lyrics)) {
+      const it = S().items.find((i) => i.id === item.id)
+      if (it && !it.subtitles.length)
+        await loadSubtitle(
+          new File([more.lyrics], `${t('player.audio.embeddedLyrics')}.lrc`),
+          item.id,
+          true,
+        )
+    }
+    const tags = (await readId3(item.file)) ?? more
     if (!tags) return
     const coverUrl = tags.picture
       ? urls.create(new Blob([tags.picture.data.slice()], { type: tags.picture.mime }))
@@ -705,7 +744,7 @@ export async function takeSnapshot() {
 
 // ───────────── 字幕 ─────────────
 
-export async function loadSubtitle(file: File, itemId?: string) {
+export async function loadSubtitle(file: File, itemId?: string, quiet = false) {
   const target = itemId ?? S().currentId
   if (!target) {
     toast.error(t('player.subtitle.needMedia'))
@@ -714,7 +753,7 @@ export async function loadSubtitle(file: File, itemId?: string) {
   try {
     const bytes = new Uint8Array(await file.arrayBuffer())
     const dec = decodeText(bytes)
-    const cues = parseSubtitle(dec.text, file.name)
+    const cues = parseTrack(dec.text, file.name)
     const track: SubtitleTrack = {
       id: uid('sub'),
       name: file.name,
@@ -725,6 +764,7 @@ export async function loadSubtitle(file: File, itemId?: string) {
     }
     S().updateItem(target, (it) => ({ subtitles: [...it.subtitles, track], activeSub: track.id }))
     S().set({ subsOn: true })
+    if (quiet) return
     if (!cues.length) {
       toast.error(t('player.subtitle.empty', { name: file.name }), {
         description: t('player.subtitle.emptyDesc'),
@@ -749,7 +789,7 @@ export function setSubtitleEncoding(itemId: string, subId: string, enc: TextEnco
     subtitles: it.subtitles.map((sub) => {
       if (sub.id !== subId) return sub
       const text = decodeWith(sub.bytes, enc) ?? ''
-      return { ...sub, encoding: enc, cues: parseSubtitle(text, sub.name) }
+      return { ...sub, encoding: enc, cues: parseTrack(text, sub.name) }
     }),
   }))
 }

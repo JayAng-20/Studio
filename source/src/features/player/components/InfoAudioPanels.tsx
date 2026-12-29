@@ -7,6 +7,7 @@ import { usePlayer, useCurrent } from '../store'
 import { ensureAudio } from '../actions'
 import { EQ_BANDS, EQ_PRESETS, webAudioSupported, type EqPreset } from '../audio'
 import { WAVEFORM_LIMIT } from '../engine'
+import { VISUALIZERS, type Visualizer } from '../logic/prefs'
 import { useInfoRows } from './InfoOverlay'
 
 export function InfoPanel() {
@@ -194,15 +195,13 @@ export function AudioPanel() {
             <span className="text-small font-medium text-text-2">
               {t('player.audio.visualizer')}
             </span>
-            <SegmentedControl
+            <SegmentedControl<Visualizer>
               label={t('player.audio.visualizer')}
               value={visualizer}
               full
+              size="sm"
               onChange={(v) => set({ visualizer: v })}
-              options={[
-                { value: 'bars', label: t('player.audio.bars') },
-                { value: 'wave', label: t('player.audio.wave') },
-              ]}
+              options={VISUALIZERS.map((v) => ({ value: v, label: t(`player.audio.${v}`) }))}
             />
           </div>
         )}

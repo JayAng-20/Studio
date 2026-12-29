@@ -1,7 +1,16 @@
 /** 文字工具（#/text）：轉換、編碼、格式、比對、統計、朗讀，共用同一份文字 */
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { diffArrays, type ChangeObject } from 'diff'
-import { ArrowLeftRight, Check, Download, FileUp, Pause, Play, RotateCcw, Square } from 'lucide-react'
+import {
+  ArrowLeftRight,
+  Check,
+  Download,
+  FileUp,
+  Pause,
+  Play,
+  RotateCcw,
+  Square,
+} from 'lucide-react'
 import { ModulePage, Workspace } from '@/components/layout/ModulePage'
 import {
   Badge,
@@ -24,9 +33,15 @@ import { copyText, downloadBlob } from '@/lib/download'
 import { splitExt } from '@/lib/filename'
 import { formatBytes } from '@/lib/format'
 import { readZip } from '@/lib/zip'
-import { decodeText, decodeWith, MANUAL_ENCODINGS, type TextEncodingName } from '@/features/player/logic/encoding'
+import {
+  decodeText,
+  decodeWith,
+  MANUAL_ENCODINGS,
+  type TextEncodingName,
+} from '@/features/player/logic/encoding'
 import { useIncomingFiles } from '@/stores/fileBus'
 import { useT, type TKey } from '@/i18n'
+import { CONVERTERS, convertChinese, type Chinese } from './chinese'
 import {
   ACTION_GROUPS,
   FormatError,
@@ -53,7 +68,8 @@ async function readText(file: File): Promise<string> {
     return docxText(new TextDecoder().decode(xml))
   }
   // 有 NUL 位元組（而且不是 UTF-16）就不是文字檔
-  if (!(bytes[0] >= 0xfe || bytes[1] >= 0xfe) && bytes.subarray(0, 4000).includes(0)) throw new Error('binary')
+  if (!(bytes[0] >= 0xfe || bytes[1] >= 0xfe) && bytes.subarray(0, 4000).includes(0))
+    throw new Error('binary')
   return decodeText(bytes).text.replace(/\r\n?/g, '\n')
 }
 
@@ -137,7 +153,10 @@ function Editor({
   const t = useT()
   const input = useRef<HTMLInputElement>(null)
   return (
-    <div className="card flex flex-col overflow-hidden" data-tour={readOnly ? undefined : 'dropzone'}>
+    <div
+      className="card flex flex-col overflow-hidden"
+      data-tour={readOnly ? undefined : 'dropzone'}
+    >
       <div className="flex min-h-12 items-center gap-2 border-b border-border px-4 py-1.5">
         <span className="text-small font-semibold">{label}</span>
         <span className="text-caption tabular-nums text-text-3">
@@ -146,7 +165,12 @@ function Editor({
         <span className="ml-auto flex items-center gap-1">
           {load && onChange && (
             <>
-              <Button size="sm" variant="ghost" leading={<FileUp size={15} aria-hidden />} onClick={() => input.current?.click()}>
+              <Button
+                size="sm"
+                variant="ghost"
+                leading={<FileUp size={15} aria-hidden />}
+                onClick={() => input.current?.click()}
+              >
                 {t('text.common.open')}
               </Button>
               <input
@@ -177,7 +201,9 @@ function Editor({
         value={value}
         readOnly={readOnly}
         spellCheck={false}
-        placeholder={placeholder ?? (readOnly ? t('text.common.empty') : t('text.common.placeholder'))}
+        placeholder={
+          placeholder ?? (readOnly ? t('text.common.empty') : t('text.common.placeholder'))
+        }
         onChange={(e) => onChange?.(e.target.value)}
         className={cn(
           'min-h-56 w-full resize-y bg-transparent px-4 py-3 text-body leading-7 text-text outline-none placeholder:text-text-3 focus-visible:shadow-[inset_0_0_0_2px_var(--accent)]',
@@ -189,7 +215,15 @@ function Editor({
   )
 }
 
-function ResultActions({ value, name, onUse }: { value: string; name: string; onUse?: () => void }) {
+function ResultActions({
+  value,
+  name,
+  onUse,
+}: {
+  value: string
+  name: string
+  onUse?: () => void
+}) {
   const t = useT()
   if (!value) return null
   return (
@@ -211,18 +245,6 @@ function ResultActions({ value, name, onUse }: { value: string; name: string; on
       <CopyButton size="sm" variant="ghost" iconOnly onCopy={() => copyText(value)} />
     </>
   )
-}
-
-type Chinese = 's2twp' | 's2t' | 'tw2sp' | 't2s'
-const CONVERTERS: Record<Chinese, { from: string; to: string }> = {
-  s2twp: { from: 'cn', to: 'twp' },
-  s2t: { from: 'cn', to: 'tw' },
-  tw2sp: { from: 'twp', to: 'cn' },
-  t2s: { from: 'tw', to: 'cn' },
-}
-export async function convertChinese(text: string, mode: Chinese): Promise<string> {
-  const { Converter } = await import('opencc-js')
-  return Converter(CONVERTERS[mode] as never)(text)
 }
 
 function ConvertView({ text, setText, load }: ViewProps) {
@@ -254,7 +276,9 @@ function ConvertView({ text, setText, load }: ViewProps) {
             label={t('text.common.output')}
             value={out}
             readOnly
-            footer={<ResultActions value={out} name="text.txt" onUse={() => (setText(out), setOut(''))} />}
+            footer={
+              <ResultActions value={out} name="text.txt" onUse={() => (setText(out), setOut(''))} />
+            }
           />
         </div>
       }
@@ -262,7 +286,15 @@ function ConvertView({ text, setText, load }: ViewProps) {
         <Panel title={t('text.convert.chinese')}>
           <div className="flex flex-col gap-2">
             {(Object.keys(CONVERTERS) as Chinese[]).map((m, i) => (
-              <Button key={m} variant={i === 0 ? 'primary' : 'secondary'} size="sm" className="h-9" disabled={!text} loading={busy === m} onClick={() => void chinese(m)}>
+              <Button
+                key={m}
+                variant={i === 0 ? 'primary' : 'secondary'}
+                size="sm"
+                className="h-9"
+                disabled={!text}
+                loading={busy === m}
+                onClick={() => void chinese(m)}
+              >
                 {t(`text.convert.${m}`)}
               </Button>
             ))}
@@ -270,7 +302,9 @@ function ConvertView({ text, setText, load }: ViewProps) {
           <h3 className="text-h3 font-semibold">{t('text.convert.quick')}</h3>
           {ACTION_GROUPS.map((g) => (
             <div key={g.id}>
-              <p className="mb-1.5 text-caption font-medium text-text-3">{t(`text.convert.groups.${g.id}`)}</p>
+              <p className="mb-1.5 text-caption font-medium text-text-3">
+                {t(`text.convert.groups.${g.id}`)}
+              </p>
               <div className="flex flex-wrap gap-1.5">
                 {g.items.map((id) => (
                   <Button key={id} size="sm" disabled={!text} onClick={() => apply(id)}>
@@ -300,7 +334,10 @@ type OutEnc = 'utf-8' | 'utf-8-bom' | 'big5' | 'gb18030' | 'shift_jis'
 function EncodingView({ onUse }: { onUse: (s: string) => void }) {
   const t = useT()
   const [garbled, setGarbled] = useState('')
-  const found = useMemo(() => (garbled.trim() ? repairMojibake(garbled.slice(0, 100_000)) : []), [garbled])
+  const found = useMemo(
+    () => (garbled.trim() ? repairMojibake(garbled.slice(0, 100_000)) : []),
+    [garbled],
+  )
   const [file, setFile] = useState<{ name: string; bytes: Uint8Array } | null>(null)
   const [enc, setEnc] = useState<TextEncodingName>('utf-8')
   const [out, setOut] = useState<OutEnc>('utf-8')
@@ -319,26 +356,40 @@ function EncodingView({ onUse }: { onUse: (s: string) => void }) {
   const save = () => {
     if (!file) return
     const s = eol === 'keep' ? text : text.replace(/\r\n?|\n/g, eol === 'lf' ? '\n' : '\r\n')
-    const data: BlobPart[] = out === 'utf-8' ? [s] : out === 'utf-8-bom' ? ['\ufeff', s] : [encodeLegacy(s, out).bytes]
+    const data: BlobPart[] =
+      out === 'utf-8' ? [s] : out === 'utf-8-bom' ? ['\ufeff', s] : [encodeLegacy(s, out).bytes]
     const { base, ext } = splitExt(file.name)
-    downloadBlob(new Blob(data, { type: 'application/octet-stream' }), `${base}_${out}.${ext || 'txt'}`)
+    downloadBlob(
+      new Blob(data, { type: 'application/octet-stream' }),
+      `${base}_${out}.${ext || 'txt'}`,
+    )
   }
   return (
     <div className="grid gap-5 lg:grid-cols-2">
       <section className="flex flex-col gap-3">
         <h2 className="text-h2 font-semibold">{t('text.encoding.repairTitle')}</h2>
         <p className="text-small text-text-2">{t('text.encoding.repairHint')}</p>
-        <Editor label={t('text.common.input')} value={garbled} onChange={setGarbled} placeholder={t('text.encoding.repairPlaceholder')} />
+        <Editor
+          label={t('text.common.input')}
+          value={garbled}
+          onChange={setGarbled}
+          placeholder={t('text.encoding.repairPlaceholder')}
+        />
         {garbled.trim() && (
           <div className="flex flex-col gap-2" aria-live="polite">
             <p className="text-small font-semibold">{t('text.encoding.candidates')}</p>
-            {found.length === 0 && <p className="text-small text-text-3">{t('text.encoding.none')}</p>}
+            {found.length === 0 && (
+              <p className="text-small text-text-3">{t('text.encoding.none')}</p>
+            )}
             {found.map((r) => (
               <div key={r.wrong + r.actual} className="card flex flex-col gap-2 p-3">
                 <p className="line-clamp-4 whitespace-pre-wrap break-words text-body">{r.text}</p>
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="mr-auto text-caption text-text-3">
-                    {t('text.encoding.from', { actual: ENC_NAME[r.actual], wrong: ENC_NAME[r.wrong] })}
+                    {t('text.encoding.from', {
+                      actual: ENC_NAME[r.actual],
+                      wrong: ENC_NAME[r.wrong],
+                    })}
                   </span>
                   <CopyButton size="sm" variant="ghost" onCopy={() => copyText(r.text)} />
                   <Button size="sm" onClick={() => onUse(r.text)}>
@@ -353,12 +404,21 @@ function EncodingView({ onUse }: { onUse: (s: string) => void }) {
       <section className="flex flex-col gap-3">
         <h2 className="text-h2 font-semibold">{t('text.encoding.fileTitle')}</h2>
         {!file ? (
-          <DropZone compact multiple={false} paste={false} onFiles={(f) => void pick(f)} title={t('text.encoding.fileDrop')} formats={t('text.encoding.fileFormats')} />
+          <DropZone
+            compact
+            multiple={false}
+            paste={false}
+            onFiles={(f) => void pick(f)}
+            title={t('text.encoding.fileDrop')}
+            formats={t('text.encoding.fileFormats')}
+          />
         ) : (
           <div className="card flex flex-col gap-4 p-4">
             <div className="flex items-center gap-2">
               <span className="min-w-0 flex-1 truncate font-medium">{file.name}</span>
-              <span className="text-caption tabular-nums text-text-3">{formatBytes(file.bytes.length)}</span>
+              <span className="text-caption tabular-nums text-text-3">
+                {formatBytes(file.bytes.length)}
+              </span>
               <Button size="sm" variant="ghost" onClick={() => setFile(null)}>
                 {t('common.remove')}
               </Button>
@@ -367,7 +427,10 @@ function EncodingView({ onUse }: { onUse: (s: string) => void }) {
               label={t('text.encoding.detected')}
               value={enc}
               onChange={setEnc}
-              options={[...new Set<TextEncodingName>([...MANUAL_ENCODINGS, enc])].map((v) => ({ value: v, label: ENC_NAME[v] }))}
+              options={[...new Set<TextEncodingName>([...MANUAL_ENCODINGS, enc])].map((v) => ({
+                value: v,
+                label: ENC_NAME[v],
+              }))}
             />
             <div>
               <p className="label">{t('text.encoding.preview')}</p>
@@ -401,7 +464,10 @@ function EncodingView({ onUse }: { onUse: (s: string) => void }) {
             />
             {!!legacy?.missing.length && (
               <Callout tone="warning">
-                {t('text.encoding.missing', { count: legacy.missing.length, chars: legacy.missing.slice(0, 20).join(' ') })}
+                {t('text.encoding.missing', {
+                  count: legacy.missing.length,
+                  chars: legacy.missing.slice(0, 20).join(' '),
+                })}
               </Callout>
             )}
             <Button variant="primary" leading={<Download size={16} aria-hidden />} onClick={save}>
@@ -426,9 +492,13 @@ function FormatView({ text, setText, load }: ViewProps) {
   const { out, error } = useMemo(() => {
     if (!text.trim()) return { out: '', error: null }
     try {
-      return { out: stringifyData(parseData(text, actual), to, { indent: Number(indent), sort }), error: null }
+      return {
+        out: stringifyData(parseData(text, actual), to, { indent: Number(indent), sort }),
+        error: null,
+      }
     } catch (e) {
-      const f = e instanceof FormatError ? e : new FormatError('syntax', String((e as Error).message))
+      const f =
+        e instanceof FormatError ? e : new FormatError('syntax', String((e as Error).message))
       return { out: '', error: f }
     }
   }, [text, actual, to, indent, sort])
@@ -436,8 +506,19 @@ function FormatView({ text, setText, load }: ViewProps) {
     <Workspace
       main={
         <div className="flex flex-col gap-4">
-          <Editor label={t('text.common.input')} value={text} onChange={setText} load={load} mono invalid={error?.kind === 'syntax'} />
-          {error && <Callout tone="danger">{t(`text.format.${error.kind}`, { message: error.message })}</Callout>}
+          <Editor
+            label={t('text.common.input')}
+            value={text}
+            onChange={setText}
+            load={load}
+            mono
+            invalid={error?.kind === 'syntax'}
+          />
+          {error && (
+            <Callout tone="danger">
+              {t(`text.format.${error.kind}`, { message: error.message })}
+            </Callout>
+          )}
           <Editor
             label={t('text.common.output')}
             value={out}
@@ -458,7 +539,12 @@ function FormatView({ text, setText, load }: ViewProps) {
               ...FORMATS.map((v) => ({ value: v, label: v.toUpperCase() })),
             ]}
           />
-          <Select<DataFormat> label={t('text.format.to')} value={to} onChange={setTo} options={FORMATS.map((v) => ({ value: v, label: v.toUpperCase() }))} />
+          <Select<DataFormat>
+            label={t('text.format.to')}
+            value={to}
+            onChange={setTo}
+            options={FORMATS.map((v) => ({ value: v, label: v.toUpperCase() }))}
+          />
           {(to === 'json' || to === 'xml' || to === 'yaml') && (
             <SegmentedControl
               label={t('text.format.indent')}
@@ -485,17 +571,36 @@ function FormatView({ text, setText, load }: ViewProps) {
   )
 }
 
-function CompareView({ a, b, setA, setB, load }: { a: string; b: string; setA: (s: string) => void; setB: (s: string) => void; load: Load }) {
+function CompareView({
+  a,
+  b,
+  setA,
+  setB,
+  load,
+}: {
+  a: string
+  b: string
+  setA: (s: string) => void
+  setB: (s: string) => void
+  load: Load
+}) {
   const t = useT()
   const [mode, setMode] = useState<'inline' | 'side'>('inline')
   const [ignore, setIgnore] = useState(false)
   const parts = useMemo(() => {
     if (!a || !b) return null
-    const opt = { timeout: 2500, ...(ignore ? { comparator: (x: string, y: string) => x === y || (!x.trim() && !y.trim()) } : {}) }
+    const opt = {
+      timeout: 2500,
+      ...(ignore
+        ? { comparator: (x: string, y: string) => x === y || (!x.trim() && !y.trim()) }
+        : {}),
+    }
     return diffArrays(tokenize(a), tokenize(b), opt) as ChangeObject<string[]>[] | undefined
   }, [a, b, ignore])
   const len = (k: 'added' | 'removed') =>
-    (parts ?? []).filter((p) => p[k]).reduce((n, p) => n + [...p.value.join('').replace(/\s/g, '')].length, 0)
+    (parts ?? [])
+      .filter((p) => p[k])
+      .reduce((n, p) => n + [...p.value.join('').replace(/\s/g, '')].length, 0)
   const added = len('added')
   const removed = len('removed')
   const same = parts && !parts.some((p) => p.added || p.removed)
@@ -505,11 +610,17 @@ function CompareView({ a, b, setA, setB, load }: { a: string; b: string; setA: (
         .filter((p) => !hide || !p[hide])
         .map((p, i) =>
           p.added ? (
-            <ins key={i} className="rounded-[3px] bg-[color-mix(in_srgb,var(--success)_22%,transparent)] text-text no-underline">
+            <ins
+              key={i}
+              className="rounded-[3px] bg-[color-mix(in_srgb,var(--success)_22%,transparent)] text-text no-underline"
+            >
               {p.value.join('')}
             </ins>
           ) : p.removed ? (
-            <del key={i} className="rounded-[3px] bg-[color-mix(in_srgb,var(--danger)_20%,transparent)] text-text decoration-[var(--danger)]">
+            <del
+              key={i}
+              className="rounded-[3px] bg-[color-mix(in_srgb,var(--danger)_20%,transparent)] text-text decoration-[var(--danger)]"
+            >
               {p.value.join('')}
             </del>
           ) : (
@@ -539,8 +650,18 @@ function CompareView({ a, b, setA, setB, load }: { a: string; b: string; setA: (
             { value: 'side', label: t('text.compare.side') },
           ]}
         />
-        <Switch label={t('text.compare.ignoreSpace')} checked={ignore} onChange={setIgnore} className="w-auto gap-3" />
-        <Button size="sm" variant="ghost" leading={<ArrowLeftRight size={15} aria-hidden />} onClick={() => (setA(b), setB(a))}>
+        <Switch
+          label={t('text.compare.ignoreSpace')}
+          checked={ignore}
+          onChange={setIgnore}
+          className="w-auto gap-3"
+        />
+        <Button
+          size="sm"
+          variant="ghost"
+          leading={<ArrowLeftRight size={15} aria-hidden />}
+          onClick={() => (setA(b), setB(a))}
+        >
           {t('text.compare.swap')}
         </Button>
         {parts && (
@@ -572,9 +693,21 @@ function StatsView({ text, setText, load }: ViewProps) {
   const s = useMemo(() => textStats(text), [text])
   const time = (min: number) => {
     const sec = Math.round(min * 60)
-    return sec < 60 ? t('text.stats.seconds', { s: sec }) : t('text.stats.minutes', { m: Math.floor(sec / 60), s: sec % 60 })
+    return sec < 60
+      ? t('text.stats.seconds', { s: sec })
+      : t('text.stats.minutes', { m: Math.floor(sec / 60), s: sec % 60 })
   }
-  const keys = ['chars', 'charsNoSpace', 'cjk', 'words', 'numbers', 'punct', 'lines', 'paragraphs', 'sentences'] as const
+  const keys = [
+    'chars',
+    'charsNoSpace',
+    'cjk',
+    'words',
+    'numbers',
+    'punct',
+    'lines',
+    'paragraphs',
+    'sentences',
+  ] as const
   const max = s.top[0]?.count ?? 1
   return (
     <Workspace
@@ -611,7 +744,10 @@ function StatsView({ text, setText, load }: ViewProps) {
           {s.top.length ? (
             <ol className="flex flex-col gap-1.5">
               {s.top.map((w) => (
-                <li key={w.word} className="relative flex items-center justify-between overflow-hidden rounded-sm px-2 py-1 text-small">
+                <li
+                  key={w.word}
+                  className="relative flex items-center justify-between overflow-hidden rounded-sm px-2 py-1 text-small"
+                >
                   <span
                     aria-hidden
                     className="absolute inset-y-0 left-0 origin-left bg-[color-mix(in_srgb,var(--accent)_16%,transparent)]"
@@ -654,7 +790,8 @@ function SpeakView({ text, setText, load }: ViewProps) {
     }
   }, [supported])
   const sorted = useMemo(() => {
-    const rank = (v: SpeechSynthesisVoice) => (/zh[-_]TW/i.test(v.lang) ? 0 : /^zh/i.test(v.lang) ? 1 : /^en/i.test(v.lang) ? 2 : 3)
+    const rank = (v: SpeechSynthesisVoice) =>
+      /zh[-_]TW/i.test(v.lang) ? 0 : /^zh/i.test(v.lang) ? 1 : /^en/i.test(v.lang) ? 2 : 3
     return [...voices].sort((a, b) => rank(a) - rank(b) || a.name.localeCompare(b.name))
   }, [voices])
   const chosen = sorted.find((v) => v.voiceURI === voice) ?? sorted[0]
@@ -703,7 +840,11 @@ function SpeakView({ text, setText, load }: ViewProps) {
                 onClick={() => play(i)}
                 className={cn(
                   'inline rounded px-0.5 text-left transition-colors',
-                  i === at ? 'bg-[color-mix(in_srgb,var(--accent)_22%,transparent)] font-medium' : i < at ? 'text-text-3' : 'hover:bg-surface-2',
+                  i === at
+                    ? 'bg-[color-mix(in_srgb,var(--accent)_22%,transparent)] font-medium'
+                    : i < at
+                      ? 'text-text-3'
+                      : 'hover:bg-surface-2',
                 )}
               >
                 {s}
@@ -717,12 +858,41 @@ function SpeakView({ text, setText, load }: ViewProps) {
           {voices.length === 0 ? (
             <Callout tone="warning">{t('text.speak.noVoice')}</Callout>
           ) : (
-            <Select label={t('text.speak.voice')} value={chosen?.voiceURI ?? ''} onChange={setVoice} options={sorted.map((v) => ({ value: v.voiceURI, label: `${v.name}（${v.lang}）` }))} />
+            <Select
+              label={t('text.speak.voice')}
+              value={chosen?.voiceURI ?? ''}
+              onChange={setVoice}
+              options={sorted.map((v) => ({ value: v.voiceURI, label: `${v.name}（${v.lang}）` }))}
+            />
           )}
-          <SliderField label={t('text.speak.rate')} value={rate} min={0.5} max={2} step={0.1} origin={1} onChange={setRate} format={(v) => `${v.toFixed(1)}×`} />
-          <SliderField label={t('text.speak.pitch')} value={pitch} min={0.5} max={1.5} step={0.1} origin={1} onChange={setPitch} format={(v) => v.toFixed(1)} />
+          <SliderField
+            label={t('text.speak.rate')}
+            value={rate}
+            min={0.5}
+            max={2}
+            step={0.1}
+            origin={1}
+            onChange={setRate}
+            format={(v) => `${v.toFixed(1)}×`}
+          />
+          <SliderField
+            label={t('text.speak.pitch')}
+            value={pitch}
+            min={0.5}
+            max={1.5}
+            step={0.1}
+            origin={1}
+            onChange={setPitch}
+            format={(v) => v.toFixed(1)}
+          />
           {at === null ? (
-            <Button variant="primary" size="lg" disabled={!list.length || !voices.length} leading={<Play size={17} aria-hidden />} onClick={() => play(0)}>
+            <Button
+              variant="primary"
+              size="lg"
+              disabled={!list.length || !voices.length}
+              leading={<Play size={17} aria-hidden />}
+              onClick={() => play(0)}
+            >
               {t('text.speak.play')}
             </Button>
           ) : (
@@ -730,7 +900,9 @@ function SpeakView({ text, setText, load }: ViewProps) {
               <Button
                 variant="primary"
                 className="flex-1"
-                leading={paused ? <RotateCcw size={16} aria-hidden /> : <Pause size={16} aria-hidden />}
+                leading={
+                  paused ? <RotateCcw size={16} aria-hidden /> : <Pause size={16} aria-hidden />
+                }
                 onClick={() => {
                   if (paused) speechSynthesis.resume()
                   else speechSynthesis.pause()

@@ -14,7 +14,13 @@ export interface ArchiveRequest {
 }
 export type ArchiveResponse =
   | { id: number; type: 'progress'; value: number }
-  | { id: number; type: 'done'; code: number; text: string; files: Array<{ path: string; data: Uint8Array }> }
+  | {
+      id: number
+      type: 'done'
+      code: number
+      text: string
+      files: Array<{ path: string; data: Uint8Array }>
+    }
 
 let wasm: Promise<ArrayBuffer> | null = null
 
@@ -50,7 +56,11 @@ self.onmessage = async (ev: MessageEvent<ArchiveRequest>) => {
     FS.mkdir('/in')
     FS.mkdir('/out')
     if (q.inputs.length)
-      FS.mount(z.WORKERFS as never, { blobs: q.inputs.map((i) => ({ name: i.path, data: i.data })) } as never, '/in')
+      FS.mount(
+        z.WORKERFS as never,
+        { blobs: q.inputs.map((i) => ({ name: i.path, data: i.data })) } as never,
+        '/in',
+      )
     if (q.list) FS.writeFile('/list.txt', new TextEncoder().encode(q.list.join('\n')))
     if (q.cwd) FS.chdir(q.cwd)
     let code = 0

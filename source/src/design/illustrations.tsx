@@ -346,9 +346,33 @@ function PdfConvertArt() {
         >
           PDF
         </text>
-        <rect x="27" y="48" width="36" height="3.5" rx="1.75" fill="var(--surface-3)" stroke="none" />
-        <rect x="27" y="57" width="30" height="3.5" rx="1.75" fill="var(--surface-3)" stroke="none" />
-        <rect x="27" y="66" width="33" height="3.5" rx="1.75" fill="var(--surface-3)" stroke="none" />
+        <rect
+          x="27"
+          y="48"
+          width="36"
+          height="3.5"
+          rx="1.75"
+          fill="var(--surface-3)"
+          stroke="none"
+        />
+        <rect
+          x="27"
+          y="57"
+          width="30"
+          height="3.5"
+          rx="1.75"
+          fill="var(--surface-3)"
+          stroke="none"
+        />
+        <rect
+          x="27"
+          y="66"
+          width="33"
+          height="3.5"
+          rx="1.75"
+          fill="var(--surface-3)"
+          stroke="none"
+        />
       </g>
       <path
         d="M76 55h16m0 0-5-5m5 5-5 5"
@@ -364,8 +388,24 @@ function PdfConvertArt() {
       <g className="motion-decor" style={floatStyle(3.3, 0.8)}>
         <rect x="98" y="58" width="46" height="38" rx="7" {...card} />
         <rect x="105" y="67" width="32" height="3.5" rx="1.75" stroke="none" opacity=".8" />
-        <rect x="105" y="75" width="26" height="3.5" rx="1.75" fill="var(--surface-3)" stroke="none" />
-        <rect x="105" y="83" width="29" height="3.5" rx="1.75" fill="var(--surface-3)" stroke="none" />
+        <rect
+          x="105"
+          y="75"
+          width="26"
+          height="3.5"
+          rx="1.75"
+          fill="var(--surface-3)"
+          stroke="none"
+        />
+        <rect
+          x="105"
+          y="83"
+          width="29"
+          height="3.5"
+          rx="1.75"
+          fill="var(--surface-3)"
+          stroke="none"
+        />
       </g>
     </>
   )
@@ -387,18 +427,74 @@ function Doc2PdfArt() {
           #
         </text>
         <rect x="46" y="31" width="28" height="4" rx="2" stroke="none" opacity=".8" />
-        <rect x="34" y="46" width="40" height="3.5" rx="1.75" fill="var(--surface-3)" stroke="none" />
-        <rect x="34" y="55" width="34" height="3.5" rx="1.75" fill="var(--surface-3)" stroke="none" />
-        <rect x="34" y="64" width="38" height="3.5" rx="1.75" fill="var(--surface-3)" stroke="none" />
-        <rect x="34" y="73" width="24" height="3.5" rx="1.75" fill="var(--surface-3)" stroke="none" />
+        <rect
+          x="34"
+          y="46"
+          width="40"
+          height="3.5"
+          rx="1.75"
+          fill="var(--surface-3)"
+          stroke="none"
+        />
+        <rect
+          x="34"
+          y="55"
+          width="34"
+          height="3.5"
+          rx="1.75"
+          fill="var(--surface-3)"
+          stroke="none"
+        />
+        <rect
+          x="34"
+          y="64"
+          width="38"
+          height="3.5"
+          rx="1.75"
+          fill="var(--surface-3)"
+          stroke="none"
+        />
+        <rect
+          x="34"
+          y="73"
+          width="24"
+          height="3.5"
+          rx="1.75"
+          fill="var(--surface-3)"
+          stroke="none"
+        />
       </g>
       <g className="motion-decor" style={floatStyle(3.1, 0.5)}>
         <rect x="92" y="26" width="52" height="68" rx="8" {...card} transform="rotate(6 118 60)" />
         <g transform="rotate(6 118 60)">
           <rect x="100" y="36" width="36" height="7" rx="2" stroke="none" />
-          <rect x="100" y="50" width="34" height="3.5" rx="1.75" fill="var(--surface-3)" stroke="none" />
-          <rect x="100" y="59" width="28" height="3.5" rx="1.75" fill="var(--surface-3)" stroke="none" />
-          <rect x="100" y="68" width="32" height="3.5" rx="1.75" fill="var(--surface-3)" stroke="none" />
+          <rect
+            x="100"
+            y="50"
+            width="34"
+            height="3.5"
+            rx="1.75"
+            fill="var(--surface-3)"
+            stroke="none"
+          />
+          <rect
+            x="100"
+            y="59"
+            width="28"
+            height="3.5"
+            rx="1.75"
+            fill="var(--surface-3)"
+            stroke="none"
+          />
+          <rect
+            x="100"
+            y="68"
+            width="32"
+            height="3.5"
+            rx="1.75"
+            fill="var(--surface-3)"
+            stroke="none"
+          />
         </g>
       </g>
     </>
@@ -487,10 +583,22 @@ function TextArt() {
 function ArchiveArt() {
   return (
     <>
-      <path d="M30 36a8 8 0 0 1 8-8h28l9 10h55a8 8 0 0 1 8 8v44a8 8 0 0 1-8 8H38a8 8 0 0 1-8-8z" {...card} />
+      <path
+        d="M30 36a8 8 0 0 1 8-8h28l9 10h55a8 8 0 0 1 8 8v44a8 8 0 0 1-8 8H38a8 8 0 0 1-8-8z"
+        {...card}
+      />
       <g className="motion-decor" style={floatStyle(3)}>
         {[0, 1, 2, 3, 4].map((i) => (
-          <rect key={i} x={i % 2 ? 84 : 77} y={40 + i * 8} width="7" height="6" rx="1.6" stroke="none" opacity={0.5 + i * 0.12} />
+          <rect
+            key={i}
+            x={i % 2 ? 84 : 77}
+            y={40 + i * 8}
+            width="7"
+            height="6"
+            rx="1.6"
+            stroke="none"
+            opacity={0.5 + i * 0.12}
+          />
         ))}
         <rect x="75" y="80" width="18" height="13" rx="4" stroke="none" />
       </g>
@@ -504,9 +612,32 @@ function FilesArt() {
       {[0, 1, 2].map((i) => (
         <g key={i} className="motion-decor" style={floatStyle(3.2, i * 0.3)}>
           <rect x="30" y={18 + i * 28} width="108" height="22" rx="7" {...card} />
-          <rect x="37" y={24 + i * 28} width="10" height="10" rx="3" stroke="none" opacity={1 - i * 0.25} />
-          <rect x="54" y={26 + i * 28} width={[34, 26, 30][i]} height="6" rx="3" stroke="none" opacity=".35" />
-          <rect x={[98, 92, 96][i]} y={26 + i * 28} width={[32, 38, 34][i]} height="6" rx="3" stroke="none" />
+          <rect
+            x="37"
+            y={24 + i * 28}
+            width="10"
+            height="10"
+            rx="3"
+            stroke="none"
+            opacity={1 - i * 0.25}
+          />
+          <rect
+            x="54"
+            y={26 + i * 28}
+            width={[34, 26, 30][i]}
+            height="6"
+            rx="3"
+            stroke="none"
+            opacity=".35"
+          />
+          <rect
+            x={[98, 92, 96][i]}
+            y={26 + i * 28}
+            width={[32, 38, 34][i]}
+            height="6"
+            rx="3"
+            stroke="none"
+          />
         </g>
       ))}
     </>
@@ -526,7 +657,13 @@ function DaysArt() {
       <g className="motion-decor" style={floatStyle(3.4, 0.6)}>
         <circle cx="118" cy="72" r="24" {...card} />
         <path d="M118 54a18 18 0 1 1-17 12" fill="none" strokeWidth="4" strokeLinecap="round" />
-        <path d="M118 62v11l7 5" fill="none" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
+        <path
+          d="M118 62v11l7 5"
+          fill="none"
+          strokeWidth="2.6"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
       </g>
     </>
   )

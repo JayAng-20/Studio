@@ -25,7 +25,8 @@ export function nextDate(e: Pick<DayEvent, 'date' | 'repeat'>, today: string): s
   const now = dayNo(ty, tm, td)
   const first = dayNo(y, m, d)
   if (e.repeat === 'none' || first >= now) return e.date
-  const fmt = (yy: number, mm: number, dd: number) => `${yy}-${String(mm).padStart(2, '0')}-${String(dd).padStart(2, '0')}`
+  const fmt = (yy: number, mm: number, dd: number) =>
+    `${yy}-${String(mm).padStart(2, '0')}-${String(dd).padStart(2, '0')}`
   if (e.repeat === 'weekly') {
     const n = first + Math.ceil((now - first) / 7) * 7
     const u = new Date(n * 86_400_000)
@@ -71,9 +72,15 @@ export function sortEvents(list: DayEvent[], today: string): DayEvent[] {
 
 /** 匯出成行事曆檔（RFC 5545，全天事件） */
 export function toIcs(list: DayEvent[], stamp: string): string {
-  const esc = (s: string) => s.replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n')
+  const esc = (s: string) =>
+    s.replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n')
   const freq = { yearly: 'YEARLY', monthly: 'MONTHLY', weekly: 'WEEKLY' }
-  const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//JayAng Studio Web//Days//ZH', 'CALSCALE:GREGORIAN']
+  const lines = [
+    'BEGIN:VCALENDAR',
+    'VERSION:2.0',
+    'PRODID:-//JayAng Studio Web//Days//ZH',
+    'CALSCALE:GREGORIAN',
+  ]
   for (const e of list) {
     const [y, m, d] = parts(e.date)
     const next = new Date(Date.UTC(y, m - 1, d + 1)).toISOString().slice(0, 10).replace(/-/g, '')

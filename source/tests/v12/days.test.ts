@@ -1,5 +1,12 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { daysLeft, nextDate, sortEvents, toIcs, yearCount, type DayEvent } from '@/features/days/lib'
+import {
+  daysLeft,
+  nextDate,
+  sortEvents,
+  toIcs,
+  yearCount,
+  type DayEvent,
+} from '@/features/days/lib'
 import { useDays } from '@/features/days/store'
 
 const e = (date: string, repeat: DayEvent['repeat'] = 'none') => ({ date, repeat })
@@ -22,14 +29,46 @@ describe('倒數日', () => {
     expect(nextDate(e('2026-01-05', 'monthly'), '2026-12-29')).toBe('2027-01-05')
   })
   it('每週', () => expect(nextDate(e('2026-12-01', 'weekly'), '2026-12-29')).toBe('2026-12-29'))
-  it('重複事件尚未開始時用原日期', () => expect(nextDate(e('2030-05-05', 'yearly'), '2026-12-29')).toBe('2030-05-05'))
+  it('重複事件尚未開始時用原日期', () =>
+    expect(nextDate(e('2030-05-05', 'yearly'), '2026-12-29')).toBe('2030-05-05'))
   it('排序：置頂、未來近的、過去近的', () => {
-    const mk = (id: string, date: string, pinned = false): DayEvent => ({ id, title: id, date, repeat: 'none', color: '#000', pinned })
-    const l = [mk('old', '2026-01-01'), mk('recent', '2026-12-20'), mk('far', '2027-12-01'), mk('near', '2027-01-01'), mk('pin', '2020-01-01', true)]
-    expect(sortEvents(l, '2026-12-29').map((x) => x.id)).toEqual(['pin', 'near', 'far', 'recent', 'old'])
+    const mk = (id: string, date: string, pinned = false): DayEvent => ({
+      id,
+      title: id,
+      date,
+      repeat: 'none',
+      color: '#000',
+      pinned,
+    })
+    const l = [
+      mk('old', '2026-01-01'),
+      mk('recent', '2026-12-20'),
+      mk('far', '2027-12-01'),
+      mk('near', '2027-01-01'),
+      mk('pin', '2020-01-01', true),
+    ]
+    expect(sortEvents(l, '2026-12-29').map((x) => x.id)).toEqual([
+      'pin',
+      'near',
+      'far',
+      'recent',
+      'old',
+    ])
   })
   it('iCalendar：跳脫、折行、跨月結束日', () => {
-    const s = toIcs([{ id: 'a', title: `生日,派對;${'長'.repeat(40)}`, date: '2026-12-31', repeat: 'yearly', color: '#000', pinned: false }], '20261229T000000Z')
+    const s = toIcs(
+      [
+        {
+          id: 'a',
+          title: `生日,派對;${'長'.repeat(40)}`,
+          date: '2026-12-31',
+          repeat: 'yearly',
+          color: '#000',
+          pinned: false,
+        },
+      ],
+      '20261229T000000Z',
+    )
     expect(s).toContain('DTEND;VALUE=DATE:20270101')
     expect(s).toContain('RRULE:FREQ=YEARLY')
     expect(s).toContain('生日\\,派對\\;')
@@ -40,7 +79,14 @@ describe('倒數日', () => {
 describe('專注計時', () => {
   beforeEach(() => {
     vi.useFakeTimers()
-    useDays.setState({ phase: 'focus', round: 0, endAt: null, left: 60_000, log: {}, prefs: { focus: 1, short: 1, long: 2, rounds: 2, auto: false, sound: false } })
+    useDays.setState({
+      phase: 'focus',
+      round: 0,
+      endAt: null,
+      left: 60_000,
+      log: {},
+      prefs: { focus: 1, short: 1, long: 2, rounds: 2, auto: false, sound: false },
+    })
   })
   afterEach(() => vi.useRealTimers())
   it('走完專注 → 短休息，並記錄分鐘數', () => {

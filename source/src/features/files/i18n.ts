@@ -1,7 +1,14 @@
 import type { DeepString } from '@/i18n/types'
 
 export const zh = {
-  tabs: { label: '檔案工具分頁', rename: '批次改名', hash: '雜湊', dupes: '重複檔案', compare: '資料夾比對', space: '空間分析' },
+  tabs: {
+    label: '檔案工具分頁',
+    rename: '批次改名',
+    hash: '雜湊',
+    dupes: '重複檔案',
+    compare: '資料夾比對',
+    space: '空間分析',
+  },
   pick: {
     files: '選擇檔案',
     folder: '選擇資料夾',
@@ -28,7 +35,8 @@ export const zh = {
       ext: '更改副檔名',
     },
     template: '樣板',
-    templateHint: '可用 {name} 原檔名、{n} 序號、{n:3} 補零、{date} 日期、{time} 時間、{folder} 資料夾名。',
+    templateHint:
+      '可用 {name} 原檔名、{n} 序號、{n:3} 補零、{date} 日期、{time} 時間、{folder} 資料夾名。',
     find: '尋找',
     to: '取代成',
     regex: '使用正規表示式',
@@ -57,7 +65,12 @@ export const zh = {
     before: '原檔名',
     after: '新檔名',
     unchanged: '不變',
-    issue: { empty: '檔名是空的', invalid: '含有不能用的字元', long: '檔名太長', duplicate: '和其他檔案同名' },
+    issue: {
+      empty: '檔名是空的',
+      invalid: '含有不能用的字元',
+      long: '檔名太長',
+      duplicate: '和其他檔案同名',
+    },
     blocked: '有 {count} 個檔名需要修正',
     changed: '會改 {count} 個檔名',
     zip: '下載改名後的檔案（ZIP）',
@@ -107,7 +120,13 @@ export const zh = {
     start: '開始比對',
     task: '比對資料夾',
     need: '選好兩個資料夾後就能比對。',
-    kinds: { changed: '內容不同', onlyA: '只在 A', onlyB: '只在 B', moved: '改名或搬移', same: '完全相同' },
+    kinds: {
+      changed: '內容不同',
+      onlyA: '只在 A',
+      onlyB: '只在 B',
+      moved: '改名或搬移',
+      same: '完全相同',
+    },
     identical: '兩個資料夾的內容完全相同。',
     csv: '匯出結果（CSV）',
   },
@@ -126,7 +145,14 @@ export const zh = {
 }
 
 export const en: DeepString<typeof zh> = {
-  tabs: { label: 'File tool tabs', rename: 'Rename', hash: 'Hash', dupes: 'Duplicates', compare: 'Compare folders', space: 'Space' },
+  tabs: {
+    label: 'File tool tabs',
+    rename: 'Rename',
+    hash: 'Hash',
+    dupes: 'Duplicates',
+    compare: 'Compare folders',
+    space: 'Space',
+  },
   pick: {
     files: 'Choose files',
     folder: 'Choose folder',
@@ -153,7 +179,8 @@ export const en: DeepString<typeof zh> = {
       ext: 'Change extension',
     },
     template: 'Template',
-    templateHint: 'Use {name} original name, {n} number, {n:3} zero-padded, {date}, {time}, {folder}.',
+    templateHint:
+      'Use {name} original name, {n} number, {n:3} zero-padded, {date}, {time}, {folder}.',
     find: 'Find',
     to: 'Replace with',
     regex: 'Regular expression',
@@ -182,7 +209,12 @@ export const en: DeepString<typeof zh> = {
     before: 'Before',
     after: 'After',
     unchanged: 'Unchanged',
-    issue: { empty: 'Name is empty', invalid: 'Contains characters that are not allowed', long: 'Name is too long', duplicate: 'Same name as another file' },
+    issue: {
+      empty: 'Name is empty',
+      invalid: 'Contains characters that are not allowed',
+      long: 'Name is too long',
+      duplicate: 'Same name as another file',
+    },
     blocked: '{count} names need fixing',
     changed: '{count} names will change',
     zip: 'Download renamed files (ZIP)',
@@ -213,7 +245,8 @@ export const en: DeepString<typeof zh> = {
     title: 'Choose a folder to find duplicates',
     hint: 'Compares sizes first, then full contents, so results are exact.',
     similar: 'Also find similar images',
-    similarHint: 'Such as the same photo in another size or format. For reference only; please check yourself.',
+    similarHint:
+      'Such as the same photo in another size or format. For reference only; please check yourself.',
     start: 'Scan',
     task: 'Find duplicates',
     none: 'No duplicates found.',
@@ -232,7 +265,13 @@ export const en: DeepString<typeof zh> = {
     start: 'Compare',
     task: 'Compare folders',
     need: 'Choose two folders to compare.',
-    kinds: { changed: 'Different', onlyA: 'Only in A', onlyB: 'Only in B', moved: 'Renamed or moved', same: 'Identical' },
+    kinds: {
+      changed: 'Different',
+      onlyA: 'Only in A',
+      onlyB: 'Only in B',
+      moved: 'Renamed or moved',
+      same: 'Identical',
+    },
     identical: 'Both folders have identical contents.',
     csv: 'Export result (CSV)',
   },

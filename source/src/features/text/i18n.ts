@@ -1,7 +1,15 @@
 import type { DeepString } from '@/i18n/types'
 
 export const zh = {
-  tabs: { label: '文字工具分頁', convert: '轉換', encoding: '亂碼與編碼', format: '格式', compare: '比對', stats: '統計', speak: '朗讀' },
+  tabs: {
+    label: '文字工具分頁',
+    convert: '轉換',
+    encoding: '亂碼與編碼',
+    format: '格式',
+    compare: '比對',
+    stats: '統計',
+    speak: '朗讀',
+  },
   common: {
     input: '輸入文字',
     output: '結果',
@@ -121,14 +129,23 @@ export const zh = {
     resume: '繼續',
     stop: '停止',
     unsupported: '你的瀏覽器不支援朗讀。',
-    noVoice: '這台裝置沒有安裝本機語音。請到系統設定的語音或輔助使用功能下載中文語音，再重新整理頁面。',
+    noVoice:
+      '這台裝置沒有安裝本機語音。請到系統設定的語音或輔助使用功能下載中文語音，再重新整理頁面。',
     local: '只使用裝置內建的語音，文字不會傳到網路上。',
     paragraph: '從這一句開始唸',
   },
 }
 
 export const en: DeepString<typeof zh> = {
-  tabs: { label: 'Text tool tabs', convert: 'Convert', encoding: 'Encoding', format: 'Format', compare: 'Compare', stats: 'Stats', speak: 'Speak' },
+  tabs: {
+    label: 'Text tool tabs',
+    convert: 'Convert',
+    encoding: 'Encoding',
+    format: 'Format',
+    compare: 'Compare',
+    stats: 'Stats',
+    speak: 'Speak',
+  },
   common: {
     input: 'Input',
     output: 'Result',
@@ -148,7 +165,8 @@ export const en: DeepString<typeof zh> = {
     t2s: 'Traditional → Simplified (characters only)',
     quick: 'Quick actions',
     groups: { layout: 'Layout', lines: 'Lines', case: 'Letter case', encode: 'Encoding' },
-    failed: 'This text cannot be processed that way. Check that the content is in the right format.',
+    failed:
+      'This text cannot be processed that way. Check that the content is in the right format.',
     actions: {
       spacing: 'Space between Chinese and Latin',
       punctuation: 'Full-width punctuation',
@@ -174,7 +192,8 @@ export const en: DeepString<typeof zh> = {
   },
   encoding: {
     repairTitle: 'Repair garbled text',
-    repairHint: 'Paste garbled text to work out its original encoding. Characters already turned into question marks cannot be recovered.',
+    repairHint:
+      'Paste garbled text to work out its original encoding. Characters already turned into question marks cannot be recovered.',
     repairPlaceholder: 'For example: ä½ å¥½',
     candidates: 'Possible originals',
     from: '{actual} read as {wrong}',
@@ -202,7 +221,8 @@ export const en: DeepString<typeof zh> = {
     spaces: '{count} spaces',
     sort: 'Sort keys by name',
     syntax: 'Syntax error: {message}',
-    table: 'This data is not a table, so it cannot become CSV. CSV needs a list of records with the same shape.',
+    table:
+      'This data is not a table, so it cannot become CSV. CSV needs a list of records with the same shape.',
     tomlRoot: 'The top level of TOML must be a set of keys, not a list or a single value.',
     ok: 'Valid',
   },
@@ -248,7 +268,8 @@ export const en: DeepString<typeof zh> = {
     resume: 'Resume',
     stop: 'Stop',
     unsupported: 'Your browser does not support speech.',
-    noVoice: 'No on-device voice is installed. Download one in your system’s speech or accessibility settings, then reload.',
+    noVoice:
+      'No on-device voice is installed. Download one in your system’s speech or accessibility settings, then reload.',
     local: 'Only on-device voices are used; text never goes online.',
     paragraph: 'Start from this sentence',
   },

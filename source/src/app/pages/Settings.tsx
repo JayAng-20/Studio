@@ -14,6 +14,7 @@ import {
 } from 'lucide-react'
 import { useEffect, useState, type ReactNode } from 'react'
 import { app } from '@/config/app'
+import { changelog } from '@/config/changelog'
 import thirdParty from '@/config/thirdParty.json'
 import { Logo } from '@/design/Logo'
 import {
@@ -277,6 +278,29 @@ export default function Settings() {
               </a>
             </Button>
           </div>
+          <details className="group rounded-md border border-border" data-testid="changelog">
+            <summary className="flex cursor-pointer list-none items-center justify-between gap-2 rounded-md px-4 py-3 font-semibold">
+              {t('settings.whatsNew')}
+              <span className="text-small font-normal text-text-3">{app.version}</span>
+            </summary>
+            <div className="flex flex-col gap-5 border-t border-border px-4 py-4">
+              {changelog.map((v) => (
+                <div key={v.version}>
+                  <h4 className="flex items-baseline gap-2 font-semibold">
+                    {v.version}
+                    <span className="text-caption font-normal tabular-nums text-text-3">
+                      {v.date}
+                    </span>
+                  </h4>
+                  <ul className="mt-1.5 list-disc pl-5 text-small leading-6 text-text-2 marker:text-text-3">
+                    {v.items[s.lang].map((x) => (
+                      <li key={x}>{x}</li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+            </div>
+          </details>
           <details className="group rounded-md border border-border">
             <summary className="flex cursor-pointer list-none items-center justify-between gap-2 rounded-md px-4 py-3 font-semibold">
               {t('settings.thirdParty')}

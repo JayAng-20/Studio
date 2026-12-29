@@ -209,7 +209,8 @@ export const zhTW = {
     back: '返回調整',
     failed: '處理失敗',
     failedDesc: '這個檔案可能已損壞，或使用了瀏覽器不支援的編碼。請換一個檔案或調整設定再試。',
-    noWebCodecs: '你的瀏覽器不支援影片編碼（WebCodecs），請改用新版的 Chrome、Edge、Safari 或 Firefox。',
+    noWebCodecs:
+      '你的瀏覽器不支援影片編碼（WebCodecs），請改用新版的 Chrome、Edge、Safari 或 Firefox。',
     noMemory: '記憶體不足，請縮短片段、降低尺寸，或一次處理少一點檔案。',
     downloadName: '下載 {name}',
     saved: '比原檔小 {value}',
@@ -310,6 +311,7 @@ export const zhTW = {
       qrHistory: 'QR Code 掃描歷史',
       days: '倒數日與專注計時（你輸入的日子、計時設定與每天專注分鐘數）',
     },
+    whatsNew: '更新內容',
     thirdParty: '第三方授權',
     thirdPartyDesc: '本站使用以下開放原始碼套件：',
     shortcuts: '鍵盤快捷鍵',
@@ -325,7 +327,8 @@ export const zhTW = {
     wipe: '清除這個網站的所有資料',
     wipeDesc: '移除離線快取、Service Worker、設定、錄影庫與所有本機資料，並重新載入頁面。',
     wipeConfirmTitle: '要清除這個網站的所有資料嗎？',
-    wipeConfirmDesc: '包含離線快取、Service Worker、設定與錄影庫，清除後會重新載入頁面，而且無法復原。',
+    wipeConfirmDesc:
+      '包含離線快取、Service Worker、設定與錄影庫，清除後會重新載入頁面，而且無法復原。',
     wipeDone: '已清除，正在重新載入…',
     tour: '新手導覽',
     tourDesc: '開啟後會列出每個功能的編號，點選編號就會跳到該功能，並以動畫一步步介紹用法與效果。',

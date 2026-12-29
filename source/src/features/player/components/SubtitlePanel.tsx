@@ -122,7 +122,7 @@ export function SubtitlePanel() {
         <input
           ref={input}
           type="file"
-          accept=".srt,.vtt,text/vtt"
+          accept=".srt,.vtt,.ass,.ssa,.lrc,text/vtt"
           multiple
           className="sr-only"
           tabIndex={-1}

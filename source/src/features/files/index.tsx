@@ -1,6 +1,17 @@
 /** 檔案工具（#/files）：批次改名、雜湊、重複檔案、資料夾比對、空間分析。全部只讀取，不更動原檔。 */
 import { useMemo, useRef, useState, type ReactNode } from 'react'
-import { ArrowRight, ChevronRight, Download, FileText, Folder, FolderDown, FolderOpen, Plus, ShieldCheck, X } from 'lucide-react'
+import {
+  ArrowRight,
+  ChevronRight,
+  Download,
+  FileText,
+  Folder,
+  FolderDown,
+  FolderOpen,
+  Plus,
+  ShieldCheck,
+  X,
+} from 'lucide-react'
 import { ModulePage, StageContainer, Workspace } from '@/components/layout/ModulePage'
 import {
   Badge,
@@ -54,7 +65,9 @@ type Tab = 'rename' | 'hash' | 'dupes' | 'compare' | 'space'
 const TABS: Tab[] = ['rename', 'hash', 'dupes', 'compare', 'space']
 
 const toItems = (files: File[]): Item[] =>
-  files.filter((f) => !/^(\.DS_Store|Thumbs\.db|desktop\.ini)$/i.test(f.name)).map((file) => ({ file, path: relPath(file), size: file.size }))
+  files
+    .filter((f) => !/^(\.DS_Store|Thumbs\.db|desktop\.ini)$/i.test(f.name))
+    .map((file) => ({ file, path: relPath(file), size: file.size }))
 const saveCsv = (rows: Array<Array<string | number>>, name: string) =>
   downloadBlob(new Blob([toCsv(rows)], { type: 'text/csv;charset=utf-8' }), name)
 
@@ -96,12 +109,27 @@ export default function FilesPage() {
   )
 }
 
-function FolderButton({ onFiles, label, primary, size = 'md' }: { onFiles: (f: File[]) => void; label?: string; primary?: boolean; size?: 'sm' | 'md' }) {
+function FolderButton({
+  onFiles,
+  label,
+  primary,
+  size = 'md',
+}: {
+  onFiles: (f: File[]) => void
+  label?: string
+  primary?: boolean
+  size?: 'sm' | 'md'
+}) {
   const t = useT()
   const ref = useRef<HTMLInputElement>(null)
   return (
     <>
-      <Button variant={primary ? 'primary' : 'secondary'} size={size} leading={<FolderOpen size={16} aria-hidden />} onClick={() => ref.current?.click()}>
+      <Button
+        variant={primary ? 'primary' : 'secondary'}
+        size={size}
+        leading={<FolderOpen size={16} aria-hidden />}
+        onClick={() => ref.current?.click()}
+      >
         {label ?? t('files.pick.folder')}
       </Button>
       <input
@@ -123,10 +151,26 @@ function FolderButton({ onFiles, label, primary, size = 'md' }: { onFiles: (f: F
   )
 }
 
-function Picker({ onFiles, title, hint }: { onFiles: (f: File[]) => void; title: string; hint: string }) {
+function Picker({
+  onFiles,
+  title,
+  hint,
+}: {
+  onFiles: (f: File[]) => void
+  title: string
+  hint: string
+}) {
   const t = useT()
   return (
-    <DropZone onFiles={onFiles} paste={false} folder title={title} formats={t('files.pick.formats')} browseLabel={t('files.pick.files')} illustration={<EmptyIllustration module="files" />}>
+    <DropZone
+      onFiles={onFiles}
+      paste={false}
+      folder
+      title={title}
+      formats={t('files.pick.formats')}
+      browseLabel={t('files.pick.files')}
+      illustration={<EmptyIllustration module="files" />}
+    >
       <div className="mt-3 flex flex-col items-center gap-3">
         <FolderButton onFiles={onFiles} />
         <p className="max-w-md text-caption text-text-3">{hint}</p>
@@ -138,12 +182,23 @@ function Picker({ onFiles, title, hint }: { onFiles: (f: File[]) => void; title:
   )
 }
 
-function Summary({ items, clear, children }: { items: Item[]; clear: () => void; children?: ReactNode }) {
+function Summary({
+  items,
+  clear,
+  children,
+}: {
+  items: Item[]
+  clear: () => void
+  children?: ReactNode
+}) {
   const t = useT()
   return (
     <div className="flex flex-wrap items-center gap-2">
       <span className="mr-auto text-small tabular-nums text-text-2">
-        {t('files.pick.count', { count: items.length.toLocaleString(), size: formatBytes(items.reduce((a, i) => a + i.size, 0)) })}
+        {t('files.pick.count', {
+          count: items.length.toLocaleString(),
+          size: formatBytes(items.reduce((a, i) => a + i.size, 0)),
+        })}
       </span>
       {children}
       <Button size="sm" variant="ghost" onClick={clear}>
@@ -159,13 +214,21 @@ function useScan() {
   const [progress, setProgress] = useState<number | null>(null)
   const [busy, setBusy] = useState(false)
   const ctrl = useRef<AbortController | null>(null)
-  const run = async (name: string, fn: (ctx: { signal: AbortSignal; progress: (p: number) => void }) => Promise<void>) => {
+  const run = async (
+    name: string,
+    fn: (ctx: { signal: AbortSignal; progress: (p: number) => void }) => Promise<void>,
+  ) => {
     const c = new AbortController()
     ctrl.current = c
     setBusy(true)
     setProgress(0)
     try {
-      await runTask('files', name, (ctx) => fn({ signal: ctx.signal, progress: (p) => (ctx.progress(p), setProgress(p)) }), { signal: c.signal })
+      await runTask(
+        'files',
+        name,
+        (ctx) => fn({ signal: ctx.signal, progress: (p) => (ctx.progress(p), setProgress(p)) }),
+        { signal: c.signal },
+      )
     } catch (e) {
       if (isAbortError(e)) toast(t('errors.canceled'))
       else toast.error(t('job.failed'), { description: t('job.noMemory') })
@@ -177,7 +240,9 @@ function useScan() {
   const bar = busy && (
     <div className="card flex items-center gap-4 p-4" aria-live="polite">
       <ProgressBar value={progress} label={t('common.processing')} className="flex-1" />
-      <span className="w-12 text-right text-small tabular-nums">{Math.round((progress ?? 0) * 100)}%</span>
+      <span className="w-12 text-right text-small tabular-nums">
+        {Math.round((progress ?? 0) * 100)}%
+      </span>
       <Button size="sm" onClick={() => ctrl.current?.abort()}>
         {t('common.cancel')}
       </Button>
@@ -191,7 +256,15 @@ const LIST = 300
 
 /* ---------- 批次改名 ---------- */
 
-function RenameView({ items, add, clear }: { items: Item[]; add: (f: File[]) => void; clear: () => void }) {
+function RenameView({
+  items,
+  add,
+  clear,
+}: {
+  items: Item[]
+  add: (f: File[]) => void
+  clear: () => void
+}) {
   const t = useT()
   const [rules, setRules] = useState<Rule[]>(() => [{ ...newRule('number', uid('r')) }])
   const [sort, setSort] = useState<'name' | 'date' | 'size'>('name')
@@ -208,14 +281,29 @@ function RenameView({ items, add, clear }: { items: Item[]; add: (f: File[]) => 
     [items, sort],
   )
   const names = useMemo(
-    () => sorted.map((i, n) => applyRules({ name: i.file.name, folder: dirOf(i.path), modified: i.file.lastModified }, n, rules)),
+    () =>
+      sorted.map((i, n) =>
+        applyRules(
+          { name: i.file.name, folder: dirOf(i.path), modified: i.file.lastModified },
+          n,
+          rules,
+        ),
+      ),
     [sorted, rules],
   )
-  const issues = useMemo(() => checkNames(names.map((name, i) => ({ name, folder: dirOf(sorted[i].path) }))), [names, sorted])
+  const issues = useMemo(
+    () => checkNames(names.map((name, i) => ({ name, folder: dirOf(sorted[i].path) }))),
+    [names, sorted],
+  )
   const bad = issues.filter(Boolean).length
   const changed = names.filter((n, i) => n !== sorted[i].file.name).length
-  const patch = (id: string, p: Partial<Rule>) => setRules((r) => r.map((x) => (x.id === id ? { ...x, ...p } : x)))
-  const results = () => sorted.map((i, n) => ({ name: [dirOf(i.path), names[n]].filter(Boolean).join('/'), blob: i.file as Blob }))
+  const patch = (id: string, p: Partial<Rule>) =>
+    setRules((r) => r.map((x) => (x.id === id ? { ...x, ...p } : x)))
+  const results = () =>
+    sorted.map((i, n) => ({
+      name: [dirOf(i.path), names[n]].filter(Boolean).join('/'),
+      blob: i.file as Blob,
+    }))
   const guard = async (fn: () => Promise<void>) => {
     setBusy(true)
     try {
@@ -249,16 +337,29 @@ function RenameView({ items, add, clear }: { items: Item[]; add: (f: File[]) => 
                   return (
                     <tr key={it.path + i} className="border-t border-border align-top">
                       <td className="break-all px-4 py-2 text-text-2">{it.file.name}</td>
-                      <td className={cn('break-all px-4 py-2', issue ? 'text-danger-ink' : same ? 'text-text-3' : 'font-medium')}>
+                      <td
+                        className={cn(
+                          'break-all px-4 py-2',
+                          issue ? 'text-danger-ink' : same ? 'text-text-3' : 'font-medium',
+                        )}
+                      >
                         {names[i] || '—'}
-                        {issue && <span className="block text-caption">{t(`files.rename.issue.${issue}`)}</span>}
+                        {issue && (
+                          <span className="block text-caption">
+                            {t(`files.rename.issue.${issue}`)}
+                          </span>
+                        )}
                       </td>
                     </tr>
                   )
                 })}
               </tbody>
             </table>
-            {sorted.length > LIST && <p className="border-t border-border p-3 text-center text-caption text-text-3">{t('files.pick.more', { count: sorted.length - LIST })}</p>}
+            {sorted.length > LIST && (
+              <p className="border-t border-border p-3 text-center text-caption text-text-3">
+                {t('files.pick.more', { count: sorted.length - LIST })}
+              </p>
+            )}
           </div>
         </div>
       }
@@ -266,7 +367,12 @@ function RenameView({ items, add, clear }: { items: Item[]; add: (f: File[]) => 
         <Panel title={t('files.rename.rules')}>
           <p className="-mt-3 text-caption text-text-3">{t('files.rename.rulesHint')}</p>
           {rules.map((r) => (
-            <RuleCard key={r.id} rule={r} onChange={(p) => patch(r.id, p)} onRemove={() => setRules((s) => s.filter((x) => x.id !== r.id))} />
+            <RuleCard
+              key={r.id}
+              rule={r}
+              onChange={(p) => patch(r.id, p)}
+              onRemove={() => setRules((s) => s.filter((x) => x.id !== r.id))}
+            />
           ))}
           <Menu
             label={t('files.rename.add')}
@@ -275,7 +381,9 @@ function RenameView({ items, add, clear }: { items: Item[]; add: (f: File[]) => 
                 {t('files.rename.add')}
               </Button>
             }
-            items={(['template', 'replace', 'insert', 'delete', 'case', 'number', 'ext'] as RuleType[]).map((k) => ({
+            items={(
+              ['template', 'replace', 'insert', 'delete', 'case', 'number', 'ext'] as RuleType[]
+            ).map((k) => ({
               key: k,
               label: t(`files.rename.types.${k}`),
               onSelect: () => setRules((s) => [...s, newRule(k, uid('r'))]),
@@ -291,8 +399,13 @@ function RenameView({ items, add, clear }: { items: Item[]; add: (f: File[]) => 
               { value: 'size', label: t('files.rename.bySize') },
             ]}
           />
-          <p className={cn('text-caption', bad ? 'text-danger-ink' : 'text-text-3')} aria-live="polite">
-            {bad ? t('files.rename.blocked', { count: bad }) : t('files.rename.changed', { count: changed })}
+          <p
+            className={cn('text-caption', bad ? 'text-danger-ink' : 'text-text-3')}
+            aria-live="polite"
+          >
+            {bad
+              ? t('files.rename.blocked', { count: bad })
+              : t('files.rename.changed', { count: changed })}
           </p>
           <Button
             variant="primary"
@@ -301,7 +414,11 @@ function RenameView({ items, add, clear }: { items: Item[]; add: (f: File[]) => 
             leading={<Download size={16} aria-hidden />}
             onClick={() =>
               void guard(async () => {
-                const zip = await createZip(results().map((r) => ({ name: r.name, data: r.blob })), undefined, true)
+                const zip = await createZip(
+                  results().map((r) => ({ name: r.name, data: r.blob })),
+                  undefined,
+                  true,
+                )
                 await saveLargeBlob(zip, 'renamed.zip')
               })
             }
@@ -325,7 +442,15 @@ function RenameView({ items, add, clear }: { items: Item[]; add: (f: File[]) => 
           <Button
             size="sm"
             variant="ghost"
-            onClick={() => saveCsv([[t('files.rename.before'), t('files.rename.after')], ...sorted.map((i, n) => [i.path, names[n]])], 'names.csv')}
+            onClick={() =>
+              saveCsv(
+                [
+                  [t('files.rename.before'), t('files.rename.after')],
+                  ...sorted.map((i, n) => [i.path, names[n]]),
+                ],
+                'names.csv',
+              )
+            }
           >
             {t('files.rename.list')}
           </Button>
@@ -335,11 +460,24 @@ function RenameView({ items, add, clear }: { items: Item[]; add: (f: File[]) => 
   )
 }
 
-function RuleCard({ rule: r, onChange, onRemove }: { rule: Rule; onChange: (p: Partial<Rule>) => void; onRemove: () => void }) {
+function RuleCard({
+  rule: r,
+  onChange,
+  onRemove,
+}: {
+  rule: Rule
+  onChange: (p: Partial<Rule>) => void
+  onRemove: () => void
+}) {
   const t = useT()
   const text = (key: 'template' | 'find' | 'to' | 'text' | 'ext', label: string, hint?: string) => (
     <Field label={label} htmlFor={`${r.id}-${key}`} hint={hint}>
-      <input id={`${r.id}-${key}`} className="field" value={r[key]} onChange={(e) => onChange({ [key]: e.target.value })} />
+      <input
+        id={`${r.id}-${key}`}
+        className="field"
+        value={r[key]}
+        onChange={(e) => onChange({ [key]: e.target.value })}
+      />
     </Field>
   )
   const where = (a: string, b: string) => (
@@ -363,20 +501,43 @@ function RuleCard({ rule: r, onChange, onRemove }: { rule: Rule; onChange: (p: P
       badRegex = true
     }
   return (
-    <div className={cn('flex flex-col gap-3 rounded-md border border-border p-3', !r.on && 'opacity-60')}>
+    <div
+      className={cn(
+        'flex flex-col gap-3 rounded-md border border-border p-3',
+        !r.on && 'opacity-60',
+      )}
+    >
       <div className="flex items-center gap-2">
-        <span className="mr-auto text-small font-semibold">{t(`files.rename.types.${r.type}`)}</span>
-        <Switch ariaLabel={t('files.rename.toggleRule')} checked={r.on} onChange={(on) => onChange({ on })} className="w-auto" />
-        <Button icon size="sm" variant="ghost" aria-label={t('files.rename.removeRule')} onClick={onRemove}>
+        <span className="mr-auto text-small font-semibold">
+          {t(`files.rename.types.${r.type}`)}
+        </span>
+        <Switch
+          ariaLabel={t('files.rename.toggleRule')}
+          checked={r.on}
+          onChange={(on) => onChange({ on })}
+          className="w-auto"
+        />
+        <Button
+          icon
+          size="sm"
+          variant="ghost"
+          aria-label={t('files.rename.removeRule')}
+          onClick={onRemove}
+        >
           <X size={15} aria-hidden />
         </Button>
       </div>
-      {r.type === 'template' && text('template', t('files.rename.template'), t('files.rename.templateHint'))}
+      {r.type === 'template' &&
+        text('template', t('files.rename.template'), t('files.rename.templateHint'))}
       {r.type === 'replace' && (
         <>
           {text('find', t('files.rename.find'))}
           {text('to', t('files.rename.to'))}
-          <Switch label={t('files.rename.regex')} checked={r.regex} onChange={(regex) => onChange({ regex })} />
+          <Switch
+            label={t('files.rename.regex')}
+            checked={r.regex}
+            onChange={(regex) => onChange({ regex })}
+          />
           {badRegex && <p className="text-caption text-danger-ink">{t('files.rename.badRegex')}</p>}
         </>
       )}
@@ -390,8 +551,22 @@ function RuleCard({ rule: r, onChange, onRemove }: { rule: Rule; onChange: (p: P
         <>
           {where(t('files.rename.fromStart'), t('files.rename.fromEnd'))}
           <div className="grid grid-cols-2 gap-2">
-            <NumberField size="sm" label={t('files.rename.from')} value={r.from} min={1} max={250} onChange={(from) => onChange({ from })} />
-            <NumberField size="sm" label={t('files.rename.count')} value={r.count} min={1} max={250} onChange={(count) => onChange({ count })} />
+            <NumberField
+              size="sm"
+              label={t('files.rename.from')}
+              value={r.from}
+              min={1}
+              max={250}
+              onChange={(from) => onChange({ from })}
+            />
+            <NumberField
+              size="sm"
+              label={t('files.rename.count')}
+              value={r.count}
+              min={1}
+              max={250}
+              onChange={(count) => onChange({ count })}
+            />
           </div>
         </>
       )}
@@ -414,8 +589,22 @@ function RuleCard({ rule: r, onChange, onRemove }: { rule: Rule; onChange: (p: P
           {where(t('files.rename.start'), t('files.rename.end'))}
           {text('text', t('files.rename.sep'))}
           <div className="grid grid-cols-2 gap-2">
-            <NumberField size="sm" label={t('files.rename.startAt')} value={r.start} min={0} max={1e6} onChange={(start) => onChange({ start })} />
-            <NumberField size="sm" label={t('files.rename.digits')} value={r.digits} min={1} max={8} onChange={(digits) => onChange({ digits })} />
+            <NumberField
+              size="sm"
+              label={t('files.rename.startAt')}
+              value={r.start}
+              min={0}
+              max={1e6}
+              onChange={(start) => onChange({ start })}
+            />
+            <NumberField
+              size="sm"
+              label={t('files.rename.digits')}
+              value={r.digits}
+              min={1}
+              max={8}
+              onChange={(digits) => onChange({ digits })}
+            />
           </div>
         </>
       )}
@@ -426,7 +615,15 @@ function RuleCard({ rule: r, onChange, onRemove }: { rule: Rule; onChange: (p: P
 
 /* ---------- 雜湊 ---------- */
 
-function HashView({ items, add, clear }: { items: Item[]; add: (f: File[]) => void; clear: () => void }) {
+function HashView({
+  items,
+  add,
+  clear,
+}: {
+  items: Item[]
+  add: (f: File[]) => void
+  clear: () => void
+}) {
   const t = useT()
   const [algos, setAlgos] = useState<Algo[]>(['md5', 'sha256'])
   const [rows, setRows] = useState<Array<{ item: Item; hash: Partial<Record<Algo, string>> }>>([])
@@ -445,9 +642,15 @@ function HashView({ items, add, clear }: { items: Item[]; add: (f: File[]) => vo
     })
   const target = want.toLowerCase().replace(/[^0-9a-f]/g, '')
   const hit = target
-    ? rows.flatMap((r) => ALGOS.filter((a) => r.hash[a] === target).map((a) => ({ name: r.item.file.name, algo: ALGO_NAME[a] })))[0]
+    ? rows.flatMap((r) =>
+        ALGOS.filter((a) => r.hash[a] === target).map((a) => ({
+          name: r.item.file.name,
+          algo: ALGO_NAME[a],
+        })),
+      )[0]
     : undefined
-  const table = () => rows.map((r) => [r.item.path, r.item.size, ...algos.map((a) => r.hash[a] ?? '')])
+  const table = () =>
+    rows.map((r) => [r.item.path, r.item.size, ...algos.map((a) => r.hash[a] ?? '')])
   return (
     <Workspace
       main={
@@ -457,22 +660,44 @@ function HashView({ items, add, clear }: { items: Item[]; add: (f: File[]) => vo
           </Summary>
           {bar}
           <ul className="flex flex-col gap-2">
-            {(rows.length ? rows : items.map((item) => ({ item, hash: {} as Partial<Record<Algo, string>> }))).slice(0, LIST).map(({ item, hash }, i) => (
-              <li key={item.path + i} className="card p-3">
-                <div className="flex items-center gap-2">
-                  <FileText size={16} aria-hidden className="shrink-0 text-text-3" />
-                  <span className="min-w-0 flex-1 break-all text-body font-medium">{item.path}</span>
-                  <span className="shrink-0 text-caption tabular-nums text-text-3">{formatBytes(item.size)}</span>
-                </div>
-                {ALGOS.filter((a) => hash[a]).map((a) => (
-                  <div key={a} className={cn('mt-1.5 flex items-center gap-2 rounded-sm px-2 py-1', target && hash[a] === target && 'bg-[color-mix(in_srgb,var(--success)_16%,transparent)]')}>
-                    <span className="w-16 shrink-0 text-caption text-text-3">{ALGO_NAME[a]}</span>
-                    <code className="min-w-0 flex-1 break-all text-caption">{hash[a]}</code>
-                    <CopyButton iconOnly size="sm" variant="ghost" onCopy={() => copyText(hash[a]!)} />
+            {(rows.length
+              ? rows
+              : items.map((item) => ({ item, hash: {} as Partial<Record<Algo, string>> }))
+            )
+              .slice(0, LIST)
+              .map(({ item, hash }, i) => (
+                <li key={item.path + i} className="card p-3">
+                  <div className="flex items-center gap-2">
+                    <FileText size={16} aria-hidden className="shrink-0 text-text-3" />
+                    <span className="min-w-0 flex-1 break-all text-body font-medium">
+                      {item.path}
+                    </span>
+                    <span className="shrink-0 text-caption tabular-nums text-text-3">
+                      {formatBytes(item.size)}
+                    </span>
                   </div>
-                ))}
-              </li>
-            ))}
+                  {ALGOS.filter((a) => hash[a]).map((a) => (
+                    <div
+                      key={a}
+                      className={cn(
+                        'mt-1.5 flex items-center gap-2 rounded-sm px-2 py-1',
+                        target &&
+                          hash[a] === target &&
+                          'bg-[color-mix(in_srgb,var(--success)_16%,transparent)]',
+                      )}
+                    >
+                      <span className="w-16 shrink-0 text-caption text-text-3">{ALGO_NAME[a]}</span>
+                      <code className="min-w-0 flex-1 break-all text-caption">{hash[a]}</code>
+                      <CopyButton
+                        iconOnly
+                        size="sm"
+                        variant="ghost"
+                        onCopy={() => copyText(hash[a]!)}
+                      />
+                    </div>
+                  ))}
+                </li>
+              ))}
           </ul>
         </div>
       }
@@ -485,7 +710,13 @@ function HashView({ items, add, clear }: { items: Item[]; add: (f: File[]) => vo
                   type="checkbox"
                   className="size-4 accent-[var(--accent-strong)]"
                   checked={algos.includes(a)}
-                  onChange={(e) => setAlgos((s) => (e.target.checked ? ALGOS.filter((x) => s.includes(x) || x === a) : s.filter((x) => x !== a)))}
+                  onChange={(e) =>
+                    setAlgos((s) =>
+                      e.target.checked
+                        ? ALGOS.filter((x) => s.includes(x) || x === a)
+                        : s.filter((x) => x !== a),
+                    )
+                  }
                 />
                 {ALGO_NAME[a]}
               </label>
@@ -494,16 +725,55 @@ function HashView({ items, add, clear }: { items: Item[]; add: (f: File[]) => vo
           <Button variant="primary" size="lg" disabled={!algos.length || busy} onClick={start}>
             {t('files.hash.start')}
           </Button>
-          <Field label={t('files.hash.verify')} htmlFor="hash-verify" hint={t('files.hash.verifyHint')}>
-            <input id="hash-verify" className="field font-mono" spellCheck={false} value={want} onChange={(e) => setWant(e.target.value)} />
+          <Field
+            label={t('files.hash.verify')}
+            htmlFor="hash-verify"
+            hint={t('files.hash.verifyHint')}
+          >
+            <input
+              id="hash-verify"
+              className="field font-mono"
+              spellCheck={false}
+              value={want}
+              onChange={(e) => setWant(e.target.value)}
+            />
           </Field>
           {target.length >= 8 && rows.length > 0 && !busy && (
-            <Callout tone={hit ? 'success' : 'danger'}>{hit ? t('files.hash.match', hit) : t('files.hash.noMatch')}</Callout>
+            <Callout tone={hit ? 'success' : 'danger'}>
+              {hit ? t('files.hash.match', hit) : t('files.hash.noMatch')}
+            </Callout>
           )}
           {rows.length > 0 && !busy && (
             <div className="flex flex-wrap gap-2">
-              <CopyButton size="sm" label={t('files.hash.copyAll')} onCopy={() => copyText(rows.flatMap((r) => ALGOS.filter((a) => r.hash[a]).map((a) => `${r.hash[a]}  ${r.item.path}`)).join('\n'))} />
-              <Button size="sm" onClick={() => saveCsv([[t('files.hash.name'), t('files.hash.size'), ...algos.map((a) => ALGO_NAME[a])], ...table()], 'hashes.csv')}>
+              <CopyButton
+                size="sm"
+                label={t('files.hash.copyAll')}
+                onCopy={() =>
+                  copyText(
+                    rows
+                      .flatMap((r) =>
+                        ALGOS.filter((a) => r.hash[a]).map((a) => `${r.hash[a]}  ${r.item.path}`),
+                      )
+                      .join('\n'),
+                  )
+                }
+              />
+              <Button
+                size="sm"
+                onClick={() =>
+                  saveCsv(
+                    [
+                      [
+                        t('files.hash.name'),
+                        t('files.hash.size'),
+                        ...algos.map((a) => ALGO_NAME[a]),
+                      ],
+                      ...table(),
+                    ],
+                    'hashes.csv',
+                  )
+                }
+              >
                 {t('files.hash.csv')}
               </Button>
             </div>
@@ -518,7 +788,11 @@ function HashView({ items, add, clear }: { items: Item[]; add: (f: File[]) => vo
 
 async function imageHash(f: File): Promise<bigint | null> {
   try {
-    const bmp = await createImageBitmap(f, { resizeWidth: 9, resizeHeight: 8, resizeQuality: 'medium' })
+    const bmp = await createImageBitmap(f, {
+      resizeWidth: 9,
+      resizeHeight: 8,
+      resizeQuality: 'medium',
+    })
     const c = document.createElement('canvas')
     c.width = 9
     c.height = 8
@@ -526,7 +800,12 @@ async function imageHash(f: File): Promise<bigint | null> {
     ctx.drawImage(bmp, 0, 0)
     bmp.close()
     const d = ctx.getImageData(0, 0, 9, 8).data
-    return dHash(Array.from({ length: 72 }, (_, i) => d[i * 4] * 0.299 + d[i * 4 + 1] * 0.587 + d[i * 4 + 2] * 0.114))
+    return dHash(
+      Array.from(
+        { length: 72 },
+        (_, i) => d[i * 4] * 0.299 + d[i * 4 + 1] * 0.587 + d[i * 4 + 2] * 0.114,
+      ),
+    )
   } catch {
     return null
   }
@@ -540,12 +819,25 @@ function DupesView({ items, clear }: { items: Item[]; clear: () => void }) {
   const start = () =>
     void run(t('files.dupes.task'), async ({ signal, progress }) => {
       setResult(null)
-      const bySize = (await groupBy(items.filter((i) => i.size > 0), (i) => String(i.size))).flat()
+      const bySize = (
+        await groupBy(
+          items.filter((i) => i.size > 0),
+          (i) => String(i.size),
+        )
+      ).flat()
       const images = similar ? items.filter((i) => fileKind(i.file) === 'image' && i.size > 0) : []
       const total = bySize.reduce((a, i) => a + i.size, 0) + images.length * 200_000 || 1
       let done = 0
-      const exact = await groupBy(bySize, async (i) => `${i.size}:${await contentHash(i.file, signal, (n) => progress((done += n) / total))}`)
-      exact.forEach((g) => g.sort((a, b) => a.file.lastModified - b.file.lastModified || a.path.length - b.path.length))
+      const exact = await groupBy(
+        bySize,
+        async (i) =>
+          `${i.size}:${await contentHash(i.file, signal, (n) => progress((done += n) / total))}`,
+      )
+      exact.forEach((g) =>
+        g.sort(
+          (a, b) => a.file.lastModified - b.file.lastModified || a.path.length - b.path.length,
+        ),
+      )
       const skip = new Set(exact.flatMap((g) => g.slice(1)))
       const hashed: Array<{ i: Item; h: bigint }> = []
       for (const i of images) {
@@ -568,7 +860,12 @@ function DupesView({ items, clear }: { items: Item[]; clear: () => void }) {
       setResult({ exact, alike })
     })
   const waste = result?.exact.reduce((a, g) => a + g[0].size * (g.length - 1), 0) ?? 0
-  const groups = result ? [...result.exact.map((g) => ({ g, exact: true })), ...result.alike.map((g) => ({ g, exact: false }))] : []
+  const groups = result
+    ? [
+        ...result.exact.map((g) => ({ g, exact: true })),
+        ...result.alike.map((g) => ({ g, exact: false })),
+      ]
+    : []
   return (
     <Workspace
       main={
@@ -579,14 +876,24 @@ function DupesView({ items, clear }: { items: Item[]; clear: () => void }) {
           {groups.slice(0, 200).map(({ g, exact }, n) => (
             <section key={n} className="card p-3">
               <div className="mb-1.5 flex flex-wrap items-center gap-2">
-                <Badge tone={exact ? 'accent' : 'warning'}>{t(exact ? 'files.dupes.exact' : 'files.dupes.alike')}</Badge>
-                {exact && <span className="text-caption tabular-nums text-text-3">{t('files.dupes.group', { count: g.length, size: formatBytes(g[0].size) })}</span>}
+                <Badge tone={exact ? 'accent' : 'warning'}>
+                  {t(exact ? 'files.dupes.exact' : 'files.dupes.alike')}
+                </Badge>
+                {exact && (
+                  <span className="text-caption tabular-nums text-text-3">
+                    {t('files.dupes.group', { count: g.length, size: formatBytes(g[0].size) })}
+                  </span>
+                )}
               </div>
               <ul>
                 {g.map((i, k) => (
                   <li key={i.path + k} className="flex items-center gap-2 py-1 text-small">
                     <span className="min-w-0 flex-1 break-all">{i.path}</span>
-                    {!exact && <span className="shrink-0 text-caption tabular-nums text-text-3">{formatBytes(i.size)}</span>}
+                    {!exact && (
+                      <span className="shrink-0 text-caption tabular-nums text-text-3">
+                        {formatBytes(i.size)}
+                      </span>
+                    )}
                     {exact && k === 0 && <Badge tone="success">{t('files.dupes.keep')}</Badge>}
                   </li>
                 ))}
@@ -597,11 +904,20 @@ function DupesView({ items, clear }: { items: Item[]; clear: () => void }) {
       }
       panel={
         <Panel>
-          <Switch label={t('files.dupes.similar')} description={t('files.dupes.similarHint')} checked={similar} onChange={setSimilar} />
+          <Switch
+            label={t('files.dupes.similar')}
+            description={t('files.dupes.similarHint')}
+            checked={similar}
+            onChange={setSimilar}
+          />
           <Button variant="primary" size="lg" disabled={busy} onClick={start}>
             {t('files.dupes.start')}
           </Button>
-          {result && result.exact.length > 0 && <p className="text-body font-semibold tabular-nums">{t('files.dupes.found', { groups: result.exact.length, size: formatBytes(waste) })}</p>}
+          {result && result.exact.length > 0 && (
+            <p className="text-body font-semibold tabular-nums">
+              {t('files.dupes.found', { groups: result.exact.length, size: formatBytes(waste) })}
+            </p>
+          )}
           {groups.length > 0 && (
             <>
               <Callout tone="neutral">{t('files.dupes.note')}</Callout>
@@ -609,7 +925,17 @@ function DupesView({ items, clear }: { items: Item[]; clear: () => void }) {
                 size="sm"
                 onClick={() =>
                   saveCsv(
-                    [['#', t('files.hash.name'), t('files.hash.size'), ''], ...groups.flatMap(({ g, exact }, n) => g.map((i, k) => [n + 1, i.path, i.size, exact ? (k ? '' : t('files.dupes.keep')) : t('files.dupes.alike')]))],
+                    [
+                      ['#', t('files.hash.name'), t('files.hash.size'), ''],
+                      ...groups.flatMap(({ g, exact }, n) =>
+                        g.map((i, k) => [
+                          n + 1,
+                          i.path,
+                          i.size,
+                          exact ? (k ? '' : t('files.dupes.keep')) : t('files.dupes.alike'),
+                        ]),
+                      ),
+                    ],
                     'duplicates.csv',
                   )
                 }
@@ -627,7 +953,13 @@ function DupesView({ items, clear }: { items: Item[]; clear: () => void }) {
 /* ---------- 資料夾比對 ---------- */
 
 const KINDS: CompareKind[] = ['changed', 'onlyA', 'onlyB', 'moved', 'same']
-const KIND_TONE = { changed: 'warning', onlyA: 'accent', onlyB: 'accent', moved: 'neutral', same: 'success' } as const
+const KIND_TONE = {
+  changed: 'warning',
+  onlyA: 'accent',
+  onlyB: 'accent',
+  moved: 'neutral',
+  same: 'success',
+} as const
 
 function CompareView() {
   const t = useT()
@@ -644,7 +976,11 @@ function CompareView() {
       const cache = new Map<Item, Promise<string>>()
       const r = await compareFolders(a, b, (i) => {
         let h = cache.get(i)
-        if (!h) cache.set(i, (h = contentHash(i.file, signal, (n) => progress(Math.min(1, (done += n) / total)))))
+        if (!h)
+          cache.set(
+            i,
+            (h = contentHash(i.file, signal, (n) => progress(Math.min(1, (done += n) / total)))),
+          )
         return h
       })
       setRows(r)
@@ -659,9 +995,15 @@ function CompareView() {
         {name}
       </span>
       <p className="min-h-5 break-all text-small text-text-2">
-        {items.length ? `${items[0].path.split('/')[0]}・${t('files.pick.count', { count: items.length, size: formatBytes(items.reduce((s, i) => s + i.size, 0)) })}` : ''}
+        {items.length
+          ? `${items[0].path.split('/')[0]}・${t('files.pick.count', { count: items.length, size: formatBytes(items.reduce((s, i) => s + i.size, 0)) })}`
+          : ''}
       </p>
-      <FolderButton primary={!items.length} onFiles={(f) => (set(toItems(f)), setRows(null))} label={t('files.compare.choose', { name })} />
+      <FolderButton
+        primary={!items.length}
+        onFiles={(f) => (set(toItems(f)), setRows(null))}
+        label={t('files.compare.choose', { name })}
+      />
     </div>
   )
   return (
@@ -674,12 +1016,26 @@ function CompareView() {
         <Button variant="primary" disabled={!a.length || !b.length || busy} onClick={start}>
           {t('files.compare.start')}
         </Button>
-        {(!a.length || !b.length) && <p className="text-small text-text-3">{t('files.compare.need')}</p>}
+        {(!a.length || !b.length) && (
+          <p className="text-small text-text-3">{t('files.compare.need')}</p>
+        )}
         {rows && (
           <Button
             size="sm"
             className="ml-auto"
-            onClick={() => saveCsv([['', 'A', 'B'], ...rows.map((r) => [t(`files.compare.kinds.${r.kind}`), r.a?.path ?? '', r.b?.path ?? ''])], 'compare.csv')}
+            onClick={() =>
+              saveCsv(
+                [
+                  ['', 'A', 'B'],
+                  ...rows.map((r) => [
+                    t(`files.compare.kinds.${r.kind}`),
+                    r.a?.path ?? '',
+                    r.b?.path ?? '',
+                  ]),
+                ],
+                'compare.csv',
+              )
+            }
           >
             {t('files.compare.csv')}
           </Button>
@@ -688,17 +1044,25 @@ function CompareView() {
       {bar}
       {rows && (
         <>
-          {rows.every((r) => r.kind === 'same') && <Callout tone="success">{t('files.compare.identical')}</Callout>}
+          {rows.every((r) => r.kind === 'same') && (
+            <Callout tone="success">{t('files.compare.identical')}</Callout>
+          )}
           <Tabs<CompareKind>
             value={kind}
             onChange={setKind}
             label={t('files.tabs.compare')}
             listClassName="overflow-x-auto hide-scrollbar"
-            items={KINDS.map((k) => ({ value: k, label: `${t(`files.compare.kinds.${k}`)} ${count(k)}` }))}
+            items={KINDS.map((k) => ({
+              value: k,
+              label: `${t(`files.compare.kinds.${k}`)} ${count(k)}`,
+            }))}
           />
           <ul className="card max-h-[56vh] overflow-y-auto">
             {shown.slice(0, LIST).map((r, i) => (
-              <li key={i} className="flex flex-wrap items-center gap-2 border-b border-border px-4 py-2 text-small last:border-0">
+              <li
+                key={i}
+                className="flex flex-wrap items-center gap-2 border-b border-border px-4 py-2 text-small last:border-0"
+              >
                 <Badge tone={KIND_TONE[r.kind]}>{t(`files.compare.kinds.${r.kind}`)}</Badge>
                 <span className="min-w-0 break-all">{(r.a ?? r.b)!.path}</span>
                 {r.kind === 'moved' && (
@@ -715,7 +1079,11 @@ function CompareView() {
               </li>
             ))}
             {shown.length === 0 && <li className="p-6 text-center text-small text-text-3">0</li>}
-            {shown.length > LIST && <li className="p-3 text-center text-caption text-text-3">{t('files.pick.more', { count: shown.length - LIST })}</li>}
+            {shown.length > LIST && (
+              <li className="p-3 text-center text-caption text-text-3">
+                {t('files.pick.more', { count: shown.length - LIST })}
+              </li>
+            )}
           </ul>
         </>
       )}
@@ -731,14 +1099,20 @@ function SpaceView({ items, clear }: { items: Item[]; clear: () => void }) {
   const [path, setPath] = useState('')
   const node = useMemo(() => {
     let n: Node = tree
-    for (const part of path ? path.split('/') : []) n = n.children?.find((c) => c.name === part && c.children) ?? n
+    for (const part of path ? path.split('/') : [])
+      n = n.children?.find((c) => c.name === part && c.children) ?? n
     return n
   }, [tree, path])
   const kids = node.children ?? []
   const shown = kids.filter((k) => k.size > 0).slice(0, 60)
   const rest = kids.slice(shown.length)
   const restSize = rest.reduce((a, k) => a + k.size, 0)
-  const boxes = treemap([...shown.map((k) => k.size), ...(restSize ? [restSize] : [])], { x: 0, y: 0, w: 160, h: 90 })
+  const boxes = treemap([...shown.map((k) => k.size), ...(restSize ? [restSize] : [])], {
+    x: 0,
+    y: 0,
+    w: 160,
+    h: 90,
+  })
   const biggest = useMemo(() => [...items].sort((a, b) => b.size - a.size).slice(0, 20), [items])
   const types = useMemo(() => {
     const m = new Map<string, number>()
@@ -760,18 +1134,29 @@ function SpaceView({ items, clear }: { items: Item[]; clear: () => void }) {
       main={
         <div className="flex flex-col gap-3">
           <Summary items={items} clear={clear} />
-          <nav className="flex flex-wrap items-center gap-1 text-small" aria-label={t('files.space.map')}>
+          <nav
+            className="flex flex-wrap items-center gap-1 text-small"
+            aria-label={t('files.space.map')}
+          >
             {['', ...crumbs.map((_, i) => crumbs.slice(0, i + 1).join('/'))].map((p, i) => (
               <span key={p} className="flex items-center gap-1">
                 {i > 0 && <ChevronRight size={14} aria-hidden className="text-text-3" />}
-                <button type="button" className="max-w-52 truncate rounded px-1.5 py-0.5 font-medium hover:bg-surface-2" onClick={() => setPath(p)}>
+                <button
+                  type="button"
+                  className="max-w-52 truncate rounded px-1.5 py-0.5 font-medium hover:bg-surface-2"
+                  onClick={() => setPath(p)}
+                >
                   {p ? crumbs[i - 1] : t('files.space.root')}
                 </button>
               </span>
             ))}
             <span className="ml-auto tabular-nums text-text-2">{formatBytes(node.size)}</span>
           </nav>
-          <div className="card relative aspect-[16/9] overflow-hidden p-0" role="group" aria-label={t('files.space.map')}>
+          <div
+            className="card relative aspect-[16/9] overflow-hidden p-0"
+            role="group"
+            aria-label={t('files.space.map')}
+          >
             {shown.map((k, i) => {
               const big = boxes[i].w > 16 && boxes[i].h > 9
               const share = k.size / (node.size || 1)
@@ -780,10 +1165,16 @@ function SpaceView({ items, clear }: { items: Item[]; clear: () => void }) {
                   key={k.path}
                   type="button"
                   disabled={!k.children}
-                  aria-label={t(k.children ? 'files.space.open' : 'files.space.item', { name: k.name, size: formatBytes(k.size) })}
+                  aria-label={t(k.children ? 'files.space.open' : 'files.space.item', {
+                    name: k.name,
+                    size: formatBytes(k.size),
+                  })}
                   title={`${k.name}\n${formatBytes(k.size)}`}
                   onClick={() => setPath(k.path)}
-                  className={cn('absolute flex items-start overflow-hidden border-2 border-surface p-2 text-left transition-[filter]', k.children && 'cursor-pointer hover:brightness-110')}
+                  className={cn(
+                    'absolute flex items-start overflow-hidden border-2 border-surface p-2 text-left transition-[filter]',
+                    k.children && 'cursor-pointer hover:brightness-110',
+                  )}
                   style={{
                     ...block(boxes[i]),
                     background: k.children
@@ -804,7 +1195,10 @@ function SpaceView({ items, clear }: { items: Item[]; clear: () => void }) {
               )
             })}
             {restSize > 0 && (
-              <div className="absolute grid place-items-center overflow-hidden border-2 border-surface bg-surface-2 text-center text-caption text-text-3" style={block(boxes[shown.length])}>
+              <div
+                className="absolute grid place-items-center overflow-hidden border-2 border-surface bg-surface-2 text-center text-caption text-text-3"
+                style={block(boxes[shown.length])}
+              >
                 {boxes[shown.length].w > 14 && t('files.space.others', { count: rest.length })}
               </div>
             )}
@@ -823,7 +1217,10 @@ function SpaceView({ items, clear }: { items: Item[]; clear: () => void }) {
                     <span className="tabular-nums text-text-2">{formatBytes(size)}</span>
                   </span>
                   <span className="mt-1 block h-1.5 overflow-hidden rounded-full bg-surface-3">
-                    <span className="block h-full rounded-full bg-accent" style={{ width: `${Math.max(1, (size / (types[0][1] || 1)) * 100)}%` }} />
+                    <span
+                      className="block h-full rounded-full bg-accent"
+                      style={{ width: `${Math.max(1, (size / (types[0][1] || 1)) * 100)}%` }}
+                    />
                   </span>
                 </li>
               ))}

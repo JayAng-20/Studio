@@ -8,7 +8,10 @@ const rows = Object.keys(pkg.dependencies)
   .sort()
   .map((name) => {
     const p = JSON.parse(readFileSync(join(root, 'node_modules', name, 'package.json'), 'utf8'))
-    const license = typeof p.license === 'string' ? p.license : p.license?.type || 'UNKNOWN'
+    // 7z-wasm 的 package.json 只寫「見 License.txt」，這裡補上實際授權
+    const known = { '7z-wasm': 'LGPL-2.1 + unRAR restriction' }
+    const license =
+      known[name] ?? (typeof p.license === 'string' ? p.license : p.license?.type || 'UNKNOWN')
     const repo =
       typeof p.repository === 'string' ? p.repository : p.repository?.url || p.homepage || ''
     return {

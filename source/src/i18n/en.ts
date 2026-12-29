@@ -210,8 +210,10 @@ export const en: DeepString<typeof zhTW> = {
     doneMany: 'All done, {count} files',
     back: 'Back to editing',
     failed: 'Something went wrong',
-    failedDesc: 'The file may be damaged or use a codec your browser does not support. Try another file or different settings.',
-    noWebCodecs: 'Your browser cannot encode video (WebCodecs). Please use a recent Chrome, Edge, Safari or Firefox.',
+    failedDesc:
+      'The file may be damaged or use a codec your browser does not support. Try another file or different settings.',
+    noWebCodecs:
+      'Your browser cannot encode video (WebCodecs). Please use a recent Chrome, Edge, Safari or Firefox.',
     noMemory: 'Not enough memory. Try a shorter clip, a smaller size or fewer files at once.',
     downloadName: 'Download {name}',
     saved: '{value} smaller than the original',
@@ -315,6 +317,7 @@ export const en: DeepString<typeof zhTW> = {
       qrHistory: 'QR Code scan history',
       days: 'Countdown days and focus timer (your days, timer settings and daily minutes)',
     },
+    whatsNew: 'What’s new',
     thirdParty: 'Third-party licenses',
     thirdPartyDesc: 'This site uses the following open source packages:',
     shortcuts: 'Keyboard shortcuts',
@@ -328,12 +331,15 @@ export const en: DeepString<typeof zhTW> = {
       'Opened from a local server ({host}): no Service Worker, no offline cache, and settings live only in this tab — nothing is left behind after you close it.',
     localBadge: 'Local mode',
     wipe: 'Clear all data for this site',
-    wipeDesc: 'Removes the offline cache, Service Worker, settings, recordings and all local data, then reloads.',
+    wipeDesc:
+      'Removes the offline cache, Service Worker, settings, recordings and all local data, then reloads.',
     wipeConfirmTitle: 'Clear all data for this site?',
-    wipeConfirmDesc: 'This includes the offline cache, Service Worker, settings and recordings. The page reloads afterwards and this cannot be undone.',
+    wipeConfirmDesc:
+      'This includes the offline cache, Service Worker, settings and recordings. The page reloads afterwards and this cannot be undone.',
     wipeDone: 'Cleared. Reloading…',
     tour: 'Guided tour',
-    tourDesc: 'Lists a number for every feature. Pick a number to jump to that feature and get an animated, step-by-step walkthrough.',
+    tourDesc:
+      'Lists a number for every feature. Pick a number to jump to that feature and get an animated, step-by-step walkthrough.',
     tourToggle: 'Guided tour mode',
     tourListTitle: 'Pick a feature to tour',
     tourStart: 'Start tour: {name}',

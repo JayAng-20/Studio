@@ -1,6 +1,17 @@
 /** 音訊工具（#/audio）：波形剪輯、批次轉檔、標籤與封面 */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { ImagePlus, Music, Pause, Play, Redo2, Scissors, Undo2, X, ZoomIn, ZoomOut } from 'lucide-react'
+import {
+  ImagePlus,
+  Music,
+  Pause,
+  Play,
+  Redo2,
+  Scissors,
+  Undo2,
+  X,
+  ZoomIn,
+  ZoomOut,
+} from 'lucide-react'
 import { ModulePage, Workspace } from '@/components/layout/ModulePage'
 import {
   AddFilesButton,
@@ -30,7 +41,15 @@ import { formatBytes, formatTime } from '@/lib/format'
 import { useIncomingFiles } from '@/stores/fileBus'
 import { useModuleShortcuts } from '@/stores/ui'
 import { useT } from '@/i18n'
-import { batchConvert, decodeFile, exportEdit, prepareCover, readTags, writeTags, type TagInfo } from './engine'
+import {
+  batchConvert,
+  decodeFile,
+  exportEdit,
+  prepareCover,
+  readTags,
+  writeTags,
+  type TagInfo,
+} from './engine'
 import {
   TAGGABLE,
   TAG_KEYS,
@@ -48,7 +67,8 @@ import {
 } from './lib'
 import { Waveform } from './Waveform'
 
-const ACCEPT = 'audio/*,video/*,.mp3,.m4a,.aac,.wav,.flac,.ogg,.oga,.opus,.wma,.aif,.aiff,.amr,.mka,.mkv,.mp4,.mov,.webm'
+const ACCEPT =
+  'audio/*,video/*,.mp3,.m4a,.aac,.wav,.flac,.ogg,.oga,.opus,.wma,.aif,.aiff,.amr,.mka,.mkv,.mp4,.mov,.webm'
 type Tab = 'edit' | 'batch' | 'tags'
 
 interface Out {
@@ -76,7 +96,10 @@ export default function AudioPage() {
         onChange={setTab}
         label={t('audio.tabs.label')}
         className="mb-5"
-        items={(['edit', 'batch', 'tags'] as const).map((v) => ({ value: v, label: t(`audio.tabs.${v}`) }))}
+        items={(['edit', 'batch', 'tags'] as const).map((v) => ({
+          value: v,
+          label: t(`audio.tabs.${v}`),
+        }))}
       />
       <DropTarget onFiles={add} accept={tab === 'tags' ? '.mp3,.m4a,.flac,.ogg,.opus' : ACCEPT}>
         {shown.length === 0 ? (
@@ -85,14 +108,37 @@ export default function AudioPage() {
             onFiles={add}
             accept={tab === 'tags' ? '.mp3,.m4a,.flac,.ogg,.opus' : ACCEPT}
             multiple={tab !== 'edit'}
-            title={t(tab === 'edit' ? 'audio.drop.title' : tab === 'batch' ? 'audio.drop.batchTitle' : 'audio.drop.tagsTitle')}
+            title={t(
+              tab === 'edit'
+                ? 'audio.drop.title'
+                : tab === 'batch'
+                  ? 'audio.drop.batchTitle'
+                  : 'audio.drop.tagsTitle',
+            )}
             formats={t(tab === 'tags' ? 'audio.drop.tagFormats' : 'audio.drop.formats')}
             illustration={<EmptyIllustration module="audio" />}
           />
         ) : tab === 'edit' ? (
-          <EditView key={`${files[files.length - 1].name}-${files.length}`} file={files[files.length - 1]} onClose={() => remove(files[files.length - 1])} fx={fx} setFx={setFx} out={out} setOut={setOut} />
+          <EditView
+            key={`${files[files.length - 1].name}-${files.length}`}
+            file={files[files.length - 1]}
+            onClose={() => remove(files[files.length - 1])}
+            fx={fx}
+            setFx={setFx}
+            out={out}
+            setOut={setOut}
+          />
         ) : tab === 'batch' ? (
-          <BatchView files={files} add={add} remove={remove} clear={() => setFiles([])} fx={fx} setFx={setFx} out={out} setOut={setOut} />
+          <BatchView
+            files={files}
+            add={add}
+            remove={remove}
+            clear={() => setFiles([])}
+            fx={fx}
+            setFx={setFx}
+            out={out}
+            setOut={setOut}
+          />
         ) : (
           <TagsView files={shown} add={add} remove={remove} />
         )}
@@ -122,7 +168,10 @@ function EffectFields({ fx, setFx }: Pick<FxProps, 'fx' | 'setFx'>) {
           size="sm"
           value={String(fx.denoise)}
           onChange={(v) => set({ denoise: Number(v) as Effects['denoise'] })}
-          options={(['0', '1', '2', '3'] as const).map((v) => ({ value: v, label: t(`audio.fx.d${v}`) }))}
+          options={(['0', '1', '2', '3'] as const).map((v) => ({
+            value: v,
+            label: t(`audio.fx.d${v}`),
+          }))}
         />
       </div>
       <Select
@@ -137,11 +186,39 @@ function EffectFields({ fx, setFx }: Pick<FxProps, 'fx' | 'setFx'>) {
         ]}
       />
       {fx.loudness === 0 && (
-        <SliderField label={t('audio.fx.gain')} value={fx.gain} min={-20} max={20} step={0.5} origin={0} onChange={(gain) => set({ gain })} format={(v) => `${v > 0 ? '+' : ''}${v} dB`} />
+        <SliderField
+          label={t('audio.fx.gain')}
+          value={fx.gain}
+          min={-20}
+          max={20}
+          step={0.5}
+          origin={0}
+          onChange={(gain) => set({ gain })}
+          format={(v) => `${v > 0 ? '+' : ''}${v} dB`}
+        />
       )}
-      <SliderField label={t('audio.fx.speed')} value={fx.speed} min={0.5} max={3} step={0.05} origin={1} onChange={(speed) => set({ speed })} format={(v) => `${Number(v.toFixed(2))}×`} />
-      <Switch label={t('audio.fx.silence')} description={t('audio.fx.silenceHint')} checked={fx.silence} onChange={(silence) => set({ silence })} />
-      <Switch label={t('audio.fx.karaoke')} description={fx.karaoke ? t('audio.fx.karaokeHint') : undefined} checked={fx.karaoke} onChange={(karaoke) => set({ karaoke })} />
+      <SliderField
+        label={t('audio.fx.speed')}
+        value={fx.speed}
+        min={0.5}
+        max={3}
+        step={0.05}
+        origin={1}
+        onChange={(speed) => set({ speed })}
+        format={(v) => `${Number(v.toFixed(2))}×`}
+      />
+      <Switch
+        label={t('audio.fx.silence')}
+        description={t('audio.fx.silenceHint')}
+        checked={fx.silence}
+        onChange={(silence) => set({ silence })}
+      />
+      <Switch
+        label={t('audio.fx.karaoke')}
+        description={fx.karaoke ? t('audio.fx.karaokeHint') : undefined}
+        checked={fx.karaoke}
+        onChange={(karaoke) => set({ karaoke })}
+      />
     </>
   )
 }
@@ -169,7 +246,10 @@ function OutputFields({ out, setOut }: Pick<FxProps, 'out' | 'setOut'>) {
           label={t('audio.out.bitrate')}
           value={out.kbps}
           onChange={(kbps) => setOut({ ...out, kbps })}
-          options={['64', '96', '128', '192', '256', '320'].map((v) => ({ value: v, label: `${v} kbps` }))}
+          options={['64', '96', '128', '192', '256', '320'].map((v) => ({
+            value: v,
+            label: `${v} kbps`,
+          }))}
         />
       )}
     </>
@@ -178,7 +258,14 @@ function OutputFields({ out, setOut }: Pick<FxProps, 'out' | 'setOut'>) {
 
 /* ---------- 剪輯 ---------- */
 
-function EditView({ file, onClose, fx, setFx, out, setOut }: { file: File; onClose: () => void } & FxProps) {
+function EditView({
+  file,
+  onClose,
+  fx,
+  setFx,
+  out,
+  setOut,
+}: { file: File; onClose: () => void } & FxProps) {
   const t = useT()
   const [buf, setBuf] = useState<AudioBuffer | null>(null)
   const [failed, setFailed] = useState(false)
@@ -195,7 +282,14 @@ function EditView({ file, onClose, fx, setFx, out, setOut }: { file: File; onClo
   }, [file])
   if (failed)
     return (
-      <Callout tone="danger" action={<Button size="sm" onClick={onClose}>{t('audio.edit.other')}</Button>}>
+      <Callout
+        tone="danger"
+        action={
+          <Button size="sm" onClick={onClose}>
+            {t('audio.edit.other')}
+          </Button>
+        }
+      >
         {t('audio.edit.decodeFailed')}
       </Callout>
     )
@@ -206,13 +300,29 @@ function EditView({ file, onClose, fx, setFx, out, setOut }: { file: File; onClo
         {t('audio.edit.decoding')}
       </div>
     )
-  return <Editor file={file} buf={buf} onClose={onClose} fx={fx} setFx={setFx} out={out} setOut={setOut} />
+  return (
+    <Editor
+      file={file}
+      buf={buf}
+      onClose={onClose}
+      fx={fx}
+      setFx={setFx}
+      out={out}
+      setOut={setOut}
+    />
+  )
 }
 
 /** 依片段排程播放；位置用 AudioContext 的時鐘計算 */
 function usePlayback(buf: AudioBuffer, regions: Region[], fades: { in: number; out: number }) {
   const [playing, setPlaying] = useState(false)
-  const st = useRef({ ctx: null as AudioContext | null, nodes: [] as AudioScheduledSourceNode[], at: 0, from: 0, on: false })
+  const st = useRef({
+    ctx: null as AudioContext | null,
+    nodes: [] as AudioScheduledSourceNode[],
+    at: 0,
+    from: 0,
+    on: false,
+  })
   const total = editedLength(regions)
   const position = useCallback(() => {
     const s = st.current
@@ -247,7 +357,11 @@ function usePlayback(buf: AudioBuffer, regions: Region[], fades: { in: number; o
       const t0 = ctx.currentTime + 0.05
       const gain = ctx.createGain()
       gain.connect(ctx.destination)
-      const env = (x: number) => Math.min(fades.in ? Math.min(1, x / fades.in) : 1, fades.out ? Math.min(1, (total - x) / fades.out) : 1)
+      const env = (x: number) =>
+        Math.min(
+          fades.in ? Math.min(1, x / fades.in) : 1,
+          fades.out ? Math.min(1, (total - x) / fades.out) : 1,
+        )
       gain.gain.setValueAtTime(Math.max(0, env(begin)), t0)
       if (fades.in > begin) gain.gain.linearRampToValueAtTime(1, t0 + fades.in - begin)
       if (fades.out) {
@@ -301,10 +415,21 @@ function usePlayback(buf: AudioBuffer, regions: Region[], fades: { in: number; o
   return { playing, play, stop, seek, position }
 }
 
-function Editor({ file, buf, onClose, fx, setFx, out, setOut }: { file: File; buf: AudioBuffer; onClose: () => void } & FxProps) {
+function Editor({
+  file,
+  buf,
+  onClose,
+  fx,
+  setFx,
+  out,
+  setOut,
+}: { file: File; buf: AudioBuffer; onClose: () => void } & FxProps) {
   const t = useT()
   const job = useJob('audio')
-  const [history, setHistory] = useState<{ list: Region[][]; at: number }>({ list: [[{ start: 0, end: buf.duration }]], at: 0 })
+  const [history, setHistory] = useState<{ list: Region[][]; at: number }>({
+    list: [[{ start: 0, end: buf.duration }]],
+    at: 0,
+  })
   const regions = history.list[history.at]
   const [sel, setSel] = useState<[number, number] | null>(null)
   const [zoom, setZoom] = useState(1)
@@ -321,7 +446,10 @@ function Editor({ file, buf, onClose, fx, setFx, out, setOut }: { file: File; bu
 
   const commit = (r: Region[], at = 0) => {
     stop()
-    setHistory((h) => ({ list: [...h.list.slice(0, h.at + 1), r].slice(-60), at: Math.min(h.at + 1, 59) }))
+    setHistory((h) => ({
+      list: [...h.list.slice(0, h.at + 1), r].slice(-60),
+      at: Math.min(h.at + 1, 59),
+    }))
     setSel(null)
     seek(Math.min(at, editedLength(r)))
   }
@@ -336,7 +464,10 @@ function Editor({ file, buf, onClose, fx, setFx, out, setOut }: { file: File; bu
     if (editedLength(r) > 0.05) commit(r, sel[0])
   }
   const keep = () => sel && commit(tidy(slice(regions, sel[0], sel[1])))
-  const toggle = () => (playing ? stop() : play(sel && (position() < sel[0] || position() > sel[1]) ? sel[0] : position()))
+  const toggle = () =>
+    playing
+      ? stop()
+      : play(sel && (position() < sel[0] || position() > sel[1]) ? sel[0] : position())
 
   useModuleShortcuts([
     { keys: ['Space'], label: t('audio.edit.keyPlay') },
@@ -352,7 +483,12 @@ function Editor({ file, buf, onClose, fx, setFx, out, setOut }: { file: File; bu
     if (!editing) return
     const onKey = (e: KeyboardEvent) => {
       const el = document.activeElement as HTMLElement | null
-      if (el?.closest('input,textarea,select,[role="slider"],[role="switch"],[role="radio"],[role="tab"],[role="combobox"],[role="dialog"]')) return
+      if (
+        el?.closest(
+          'input,textarea,select,[role="slider"],[role="switch"],[role="radio"],[role="tab"],[role="combobox"],[role="dialog"]',
+        )
+      )
+        return
       if (e.key === ' ') {
         if (el?.tagName === 'BUTTON') return
         e.preventDefault()
@@ -372,13 +508,27 @@ function Editor({ file, buf, onClose, fx, setFx, out, setOut }: { file: File; bu
   const run = () => {
     stop()
     void job.start(t('audio.edit.task', { name: file.name }), async (ctx) => [
-      await exportEdit(file, buf, regions, fades, { format: out.format, kbps: Number(out.kbps), effects: fx }, ctx),
+      await exportEdit(
+        file,
+        buf,
+        regions,
+        fades,
+        { format: out.format, kbps: Number(out.kbps), effects: fx },
+        ctx,
+      ),
     ])
   }
   const tenths = (v: number) => formatTime(v, { tenths: true })
   const icon = (label: string, I: typeof Undo2, onClick: () => void, disabled = false) => (
     <Tooltip content={label}>
-      <Button icon size="sm" variant="ghost" aria-label={label} disabled={disabled} onClick={onClick}>
+      <Button
+        icon
+        size="sm"
+        variant="ghost"
+        aria-label={label}
+        disabled={disabled}
+        onClick={onClick}
+      >
         <I size={16} aria-hidden />
       </Button>
     </Tooltip>
@@ -397,7 +547,16 @@ function Editor({ file, buf, onClose, fx, setFx, out, setOut }: { file: File; bu
                 </Button>
               </div>
               <div className="px-3 pt-3">
-                <Waveform peaks={peaks} regions={regions} selection={sel} onSelect={setSel} position={position} onSeek={seek} zoom={zoom} fades={fades} />
+                <Waveform
+                  peaks={peaks}
+                  regions={regions}
+                  selection={sel}
+                  onSelect={setSel}
+                  position={position}
+                  onSeek={seek}
+                  zoom={zoom}
+                  fades={fades}
+                />
               </div>
               <div className="flex flex-wrap items-center gap-1.5 border-t border-border px-3 py-2">
                 <Button
@@ -413,9 +572,24 @@ function Editor({ file, buf, onClose, fx, setFx, out, setOut }: { file: File; bu
                 </span>
                 <span className="ml-auto flex items-center gap-0.5">
                   {icon(t('common.undo'), Undo2, () => step(-1), history.at === 0)}
-                  {icon(t('common.redo'), Redo2, () => step(1), history.at >= history.list.length - 1)}
-                  {icon(t('audio.edit.zoomOut'), ZoomOut, () => setZoom((z) => Math.max(1, z / 2)), zoom <= 1)}
-                  {icon(t('audio.edit.zoomIn'), ZoomIn, () => setZoom((z) => Math.min(64, z * 2)), zoom >= 64)}
+                  {icon(
+                    t('common.redo'),
+                    Redo2,
+                    () => step(1),
+                    history.at >= history.list.length - 1,
+                  )}
+                  {icon(
+                    t('audio.edit.zoomOut'),
+                    ZoomOut,
+                    () => setZoom((z) => Math.max(1, z / 2)),
+                    zoom <= 1,
+                  )}
+                  {icon(
+                    t('audio.edit.zoomIn'),
+                    ZoomIn,
+                    () => setZoom((z) => Math.min(64, z * 2)),
+                    zoom >= 64,
+                  )}
                 </span>
               </div>
             </div>
@@ -423,7 +597,11 @@ function Editor({ file, buf, onClose, fx, setFx, out, setOut }: { file: File; bu
               {sel ? (
                 <>
                   <span className="mr-auto text-small tabular-nums">
-                    {t('audio.edit.selection', { from: tenths(sel[0]), to: tenths(sel[1]), len: tenths(sel[1] - sel[0]) })}
+                    {t('audio.edit.selection', {
+                      from: tenths(sel[0]),
+                      to: tenths(sel[1]),
+                      len: tenths(sel[1] - sel[0]),
+                    })}
                   </span>
                   <Button size="sm" leading={<Scissors size={14} aria-hidden />} onClick={keep}>
                     {t('audio.edit.keep')}
@@ -439,7 +617,11 @@ function Editor({ file, buf, onClose, fx, setFx, out, setOut }: { file: File; bu
                 <>
                   <span className="mr-auto text-small text-text-2">{t('audio.edit.hint')}</span>
                   {history.at > 0 && (
-                    <Button size="sm" variant="ghost" onClick={() => commit([{ start: 0, end: buf.duration }])}>
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      onClick={() => commit([{ start: 0, end: buf.duration }])}
+                    >
                       {t('audio.edit.all')}
                     </Button>
                   )}
@@ -451,8 +633,24 @@ function Editor({ file, buf, onClose, fx, setFx, out, setOut }: { file: File; bu
         }
         panel={
           <Panel title={t('audio.edit.fades')}>
-            <SliderField label={t('audio.edit.fadeIn')} value={fades.in} min={0} max={10} step={0.1} onChange={(v) => (stop(), setFades((f) => ({ ...f, in: v })))} format={(v) => t('audio.edit.seconds', { value: v.toFixed(1) })} />
-            <SliderField label={t('audio.edit.fadeOut')} value={fades.out} min={0} max={10} step={0.1} onChange={(v) => (stop(), setFades((f) => ({ ...f, out: v })))} format={(v) => t('audio.edit.seconds', { value: v.toFixed(1) })} />
+            <SliderField
+              label={t('audio.edit.fadeIn')}
+              value={fades.in}
+              min={0}
+              max={10}
+              step={0.1}
+              onChange={(v) => (stop(), setFades((f) => ({ ...f, in: v })))}
+              format={(v) => t('audio.edit.seconds', { value: v.toFixed(1) })}
+            />
+            <SliderField
+              label={t('audio.edit.fadeOut')}
+              value={fades.out}
+              min={0}
+              max={10}
+              step={0.1}
+              onChange={(v) => (stop(), setFades((f) => ({ ...f, out: v })))}
+              format={(v) => t('audio.edit.seconds', { value: v.toFixed(1) })}
+            />
             <EffectFields fx={fx} setFx={setFx} />
             <OutputFields out={out} setOut={setOut} />
             <Button variant="primary" size="lg" onClick={run}>
@@ -467,11 +665,30 @@ function Editor({ file, buf, onClose, fx, setFx, out, setOut }: { file: File; bu
 
 /* ---------- 批次 ---------- */
 
-function BatchView({ files, add, remove, clear, fx, setFx, out, setOut }: { files: File[]; add: (f: File[]) => void; remove: (f: File) => void; clear: () => void } & FxProps) {
+function BatchView({
+  files,
+  add,
+  remove,
+  clear,
+  fx,
+  setFx,
+  out,
+  setOut,
+}: {
+  files: File[]
+  add: (f: File[]) => void
+  remove: (f: File) => void
+  clear: () => void
+} & FxProps) {
   const t = useT()
   const job = useJob('audio')
   return (
-    <JobStage job={job} module="audio" targets={['player']} originalSize={files.reduce((a, f) => a + f.size, 0)}>
+    <JobStage
+      job={job}
+      module="audio"
+      targets={['player']}
+      originalSize={files.reduce((a, f) => a + f.size, 0)}
+    >
       <Workspace
         main={
           <div className="flex flex-col gap-3">
@@ -480,15 +697,28 @@ function BatchView({ files, add, remove, clear, fx, setFx, out, setOut }: { file
                 <li key={i} className="card flex items-center gap-3 px-3 py-2">
                   <Music size={17} aria-hidden className="shrink-0 text-accent-ink" />
                   <FileName name={f.name} className="min-w-0 flex-1 font-medium" />
-                  <span className="text-caption tabular-nums text-text-3">{formatBytes(f.size)}</span>
-                  <Button icon size="sm" variant="ghost" aria-label={t('audio.batch.remove', { name: f.name })} onClick={() => remove(f)}>
+                  <span className="text-caption tabular-nums text-text-3">
+                    {formatBytes(f.size)}
+                  </span>
+                  <Button
+                    icon
+                    size="sm"
+                    variant="ghost"
+                    aria-label={t('audio.batch.remove', { name: f.name })}
+                    onClick={() => remove(f)}
+                  >
                     <X size={16} aria-hidden />
                   </Button>
                 </li>
               ))}
             </ul>
             <div className="flex gap-2">
-              <AddFilesButton onFiles={add} accept={ACCEPT} size="sm" label={t('audio.batch.add')} />
+              <AddFilesButton
+                onFiles={add}
+                accept={ACCEPT}
+                size="sm"
+                label={t('audio.batch.add')}
+              />
               <Button size="sm" variant="ghost" onClick={clear}>
                 {t('common.clearAll')}
               </Button>
@@ -504,7 +734,11 @@ function BatchView({ files, add, remove, clear, fx, setFx, out, setOut }: { file
               size="lg"
               onClick={() =>
                 void job.start(t('audio.batch.task', { count: files.length }), (ctx) =>
-                  batchConvert(files, { format: out.format, kbps: Number(out.kbps), effects: fx }, ctx),
+                  batchConvert(
+                    files,
+                    { format: out.format, kbps: Number(out.kbps), effects: fx },
+                    ctx,
+                  ),
                 )
               }
             >
@@ -519,7 +753,15 @@ function BatchView({ files, add, remove, clear, fx, setFx, out, setOut }: { file
 
 /* ---------- 標籤 ---------- */
 
-function TagsView({ files, add, remove }: { files: File[]; add: (f: File[]) => void; remove: (f: File) => void }) {
+function TagsView({
+  files,
+  add,
+  remove,
+}: {
+  files: File[]
+  add: (f: File[]) => void
+  remove: (f: File) => void
+}) {
   const t = useT()
   const job = useJob('audio')
   const [info, setInfo] = useState<Map<File, TagInfo>>(new Map())
@@ -540,7 +782,8 @@ function TagsView({ files, add, remove }: { files: File[]; add: (f: File[]) => v
     }
   }, [files, remove, t])
   const now = info.get(file)
-  const patch = (p: Partial<TagInfo>) => now && setInfo((m) => new Map(m).set(file, { ...now, ...p }))
+  const patch = (p: Partial<TagInfo>) =>
+    now && setInfo((m) => new Map(m).set(file, { ...now, ...p }))
   const coverUrl = useObjectUrl(now?.cover)
   const input = useRef<HTMLInputElement>(null)
   const ready = files.every((f) => info.has(f))
@@ -552,7 +795,10 @@ function TagsView({ files, add, remove }: { files: File[]; add: (f: File[]) => v
         const x = n.get(f)
         if (!x) continue
         const { artist, album, album_artist, date, genre } = now.tags
-        n.set(f, { cover: now.cover, tags: { ...x.tags, artist, album, album_artist, date, genre } })
+        n.set(f, {
+          cover: now.cover,
+          tags: { ...x.tags, artist, album, album_artist, date, genre },
+        })
       }
       return n
     })
@@ -572,7 +818,10 @@ function TagsView({ files, add, remove }: { files: File[]; add: (f: File[]) => v
       <Workspace
         main={
           !now ? (
-            <div className="card flex flex-col items-center gap-4 py-16 text-text-2" aria-live="polite">
+            <div
+              className="card flex flex-col items-center gap-4 py-16 text-text-2"
+              aria-live="polite"
+            >
               <Spinner size={28} />
               {t('audio.tags.reading')}
             </div>
@@ -581,7 +830,11 @@ function TagsView({ files, add, remove }: { files: File[]; add: (f: File[]) => v
               <div className="flex flex-col items-center gap-2">
                 <div className="grid aspect-square w-full max-w-[180px] place-items-center overflow-hidden rounded-lg bg-surface-2 text-text-3 ring-1 ring-border">
                   {coverUrl ? (
-                    <img src={coverUrl} alt={t('audio.tags.cover')} className="size-full object-cover" />
+                    <img
+                      src={coverUrl}
+                      alt={t('audio.tags.cover')}
+                      className="size-full object-cover"
+                    />
                   ) : (
                     <span className="flex flex-col items-center gap-2 text-caption">
                       <Music size={34} aria-hidden />
@@ -591,7 +844,11 @@ function TagsView({ files, add, remove }: { files: File[]; add: (f: File[]) => v
                 </div>
                 {canCover(file.name) ? (
                   <>
-                    <Button size="sm" leading={<ImagePlus size={15} aria-hidden />} onClick={() => input.current?.click()}>
+                    <Button
+                      size="sm"
+                      leading={<ImagePlus size={15} aria-hidden />}
+                      onClick={() => input.current?.click()}
+                    >
                       {t('audio.tags.chooseCover')}
                     </Button>
                     {now.cover && (
@@ -618,13 +875,25 @@ function TagsView({ files, add, remove }: { files: File[]; add: (f: File[]) => v
                     />
                   </>
                 ) : (
-                  <p className="text-center text-caption text-text-3">{t('audio.tags.coverUnsupported')}</p>
+                  <p className="text-center text-caption text-text-3">
+                    {t('audio.tags.coverUnsupported')}
+                  </p>
                 )}
               </div>
               <div className="grid content-start gap-3 sm:grid-cols-2">
                 {TAG_KEYS.map((k) => (
-                  <Field key={k} label={t(`audio.tags.${k}`)} htmlFor={`tag-${k}`} className={cn((k === 'title' || k === 'comment') && 'sm:col-span-2')}>
-                    <input id={`tag-${k}`} className="field" value={now.tags[k]} onChange={(e) => patch({ tags: { ...now.tags, [k]: e.target.value } })} />
+                  <Field
+                    key={k}
+                    label={t(`audio.tags.${k}`)}
+                    htmlFor={`tag-${k}`}
+                    className={cn((k === 'title' || k === 'comment') && 'sm:col-span-2')}
+                  >
+                    <input
+                      id={`tag-${k}`}
+                      className="field"
+                      value={now.tags[k]}
+                      onChange={(e) => patch({ tags: { ...now.tags, [k]: e.target.value } })}
+                    />
                   </Field>
                 ))}
               </div>
@@ -635,17 +904,39 @@ function TagsView({ files, add, remove }: { files: File[]; add: (f: File[]) => v
           <Panel>
             <ul className="flex max-h-72 flex-col gap-1 overflow-y-auto">
               {files.map((f, i) => (
-                <li key={i} className={cn('flex items-center gap-1 rounded-md', f === file && 'bg-[color-mix(in_srgb,var(--accent)_12%,transparent)]')}>
-                  <button type="button" aria-pressed={f === file} className="min-w-0 flex-1 px-2.5 py-2 text-left text-small" onClick={() => setCurrent(f)}>
+                <li
+                  key={i}
+                  className={cn(
+                    'flex items-center gap-1 rounded-md',
+                    f === file && 'bg-[color-mix(in_srgb,var(--accent)_12%,transparent)]',
+                  )}
+                >
+                  <button
+                    type="button"
+                    aria-pressed={f === file}
+                    className="min-w-0 flex-1 px-2.5 py-2 text-left text-small"
+                    onClick={() => setCurrent(f)}
+                  >
                     <FileName name={f.name} />
                   </button>
-                  <Button icon size="sm" variant="ghost" aria-label={t('audio.batch.remove', { name: f.name })} onClick={() => remove(f)}>
+                  <Button
+                    icon
+                    size="sm"
+                    variant="ghost"
+                    aria-label={t('audio.batch.remove', { name: f.name })}
+                    onClick={() => remove(f)}
+                  >
                     <X size={14} aria-hidden />
                   </Button>
                 </li>
               ))}
             </ul>
-            <AddFilesButton onFiles={add} accept=".mp3,.m4a,.flac,.ogg,.opus" size="sm" label={t('audio.batch.add')} />
+            <AddFilesButton
+              onFiles={add}
+              accept=".mp3,.m4a,.flac,.ogg,.opus"
+              size="sm"
+              label={t('audio.batch.add')}
+            />
             {files.length > 1 && (
               <div>
                 <Button size="sm" className="w-full" disabled={!ready} onClick={applyAll}>
@@ -655,7 +946,9 @@ function TagsView({ files, add, remove }: { files: File[]; add: (f: File[]) => v
               </div>
             )}
             <Button variant="primary" size="lg" disabled={!ready} onClick={() => void run()}>
-              {files.length > 1 ? t('audio.tags.startMany', { count: files.length }) : t('audio.tags.start')}
+              {files.length > 1
+                ? t('audio.tags.startMany', { count: files.length })
+                : t('audio.tags.start')}
             </Button>
             <p className="text-caption text-text-3">{t('audio.tags.lossless')}</p>
           </Panel>
@@ -664,4 +957,3 @@ function TagsView({ files, add, remove }: { files: File[]; add: (f: File[]) => v
     </JobStage>
   )
 }
-

@@ -2,17 +2,28 @@
 import { describe, expect, it } from 'vitest'
 import { zipSync, unzipSync } from 'fflate'
 import { encodeLegacy } from '@/lib/cjk'
-import { archiveBase, decodeName, guessZipEncoding, legacyZipNames, listFolder, parseListing, safePath } from '@/features/archive/lib'
+import {
+  archiveBase,
+  decodeName,
+  guessZipEncoding,
+  legacyZipNames,
+  listFolder,
+  parseListing,
+  safePath,
+} from '@/features/archive/lib'
 
 /** 用 fflate 產生 ZIP，再把檔名換成 Big5 位元組並清掉 UTF-8 旗標 */
 function big5Zip(names: string[]) {
   const enc = names.map((n) => encodeLegacy(n, 'big5').bytes)
   const holders = enc.map((b, i) => String.fromCharCode(65 + i).repeat(b.length))
-  const zip = zipSync(Object.fromEntries(holders.map((h, i) => [h, new Uint8Array([i])])), { level: 0 })
+  const zip = zipSync(Object.fromEntries(holders.map((h, i) => [h, new Uint8Array([i])])), {
+    level: 0,
+  })
   const find = (h: string) => {
     const at: number[] = []
     const p = new TextEncoder().encode(h)
-    for (let i = 0; i + p.length <= zip.length; i++) if (p.every((b, k) => zip[i + k] === b)) at.push(i)
+    for (let i = 0; i + p.length <= zip.length; i++)
+      if (p.every((b, k) => zip[i + k] === b)) at.push(i)
     return at
   }
   holders.forEach((h, i) => find(h).forEach((at) => zip.set(enc[i], at)))
@@ -26,7 +37,10 @@ describe('ZIP 舊編碼檔名', () => {
     expect(guessZipEncoding(r.names.values())).toBe('big5')
     const files = unzipSync(new Uint8Array(await r.blob.arrayBuffer()))
     const got = Object.entries(files).map(([k, v]) => [decodeName(r.names.get(k)!, 'big5'), v[0]])
-    expect(got).toEqual([[names[0], 0], [names[1], 1]])
+    expect(got).toEqual([
+      [names[0], 0],
+      [names[1], 1],
+    ])
   })
   it('純 ASCII 或 UTF-8 的 ZIP 不處理', async () => {
     const z = zipSync({ 'a.txt': new Uint8Array(1), '中文.txt': new Uint8Array(1) })
@@ -64,7 +78,13 @@ Attributes = A -rw-r--r--
   const e = parseListing(text)
   it('解析 7-Zip 輸出', () => {
     expect(e).toHaveLength(3)
-    expect(e[0]).toMatchObject({ path: '資料/說明.txt', size: 12, encrypted: true, dir: false, modified: '2026-12-29 14:07' })
+    expect(e[0]).toMatchObject({
+      path: '資料/說明.txt',
+      size: 12,
+      encrypted: true,
+      dir: false,
+      modified: '2026-12-29 14:07',
+    })
     expect(e[1].dir).toBe(true)
   })
   it('資料夾檢視：資料夾在前並彙總大小', () => {

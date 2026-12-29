@@ -1,6 +1,7 @@
 /** 檔案輸入相關：類型判斷、資料夾展開、物件 URL 管理 */
 
-export type FileKind = 'image' | 'pdf' | 'video' | 'audio' | 'subtitle' | 'text' | 'archive' | 'other'
+export type FileKind =
+  'image' | 'pdf' | 'video' | 'audio' | 'subtitle' | 'text' | 'archive' | 'other'
 
 const IMAGE_EXT = /\.(jpe?g|png|webp|gif|bmp|avif|heic|heif|svg|ico|tiff?)$/i
 const VIDEO_EXT = /\.(mp4|m4v|mov|webm|mkv|avi|ogv|3gp)$/i

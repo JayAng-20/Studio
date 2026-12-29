@@ -50,7 +50,14 @@ export function safePath(p: string): string {
   )
 }
 
-export const ZIP_ENCODINGS = ['utf-8', 'big5', 'gb18030', 'shift_jis', 'euc-kr', 'windows-1252'] as const
+export const ZIP_ENCODINGS = [
+  'utf-8',
+  'big5',
+  'gb18030',
+  'shift_jis',
+  'euc-kr',
+  'windows-1252',
+] as const
 export type ZipEncoding = (typeof ZIP_ENCODINGS)[number]
 
 export interface LegacyNames {
@@ -93,7 +100,7 @@ export async function legacyZipNames(file: Blob): Promise<LegacyNames | null> {
   const v = new DataView(cd.buffer)
   const found: Array<{ local: number; nameAt: number; name: Uint8Array }> = []
   let legacy = false
-  for (let p = 0; p + 46 <= cd.length && u32(v, p) === 0x02014b50; ) {
+  for (let p = 0; p + 46 <= cd.length && u32(v, p) === 0x02014b50;) {
     const n = u16(v, p + 28)
     const name = cd.slice(p + 46, p + 46 + n)
     if (!(u16(v, p + 8) & 0x800) && name.some((b) => b > 127)) legacy = true
@@ -197,9 +204,13 @@ export function listFolder(entries: Entry[], folder: string): Row[] {
     rows.set(key, row)
   }
   return [...rows.values()].sort(
-    (a, b) => Number(b.dir) - Number(a.dir) || a.name.localeCompare(b.name, 'zh-Hant', { numeric: true }),
+    (a, b) =>
+      Number(b.dir) - Number(a.dir) || a.name.localeCompare(b.name, 'zh-Hant', { numeric: true }),
   )
 }
 
 export const archiveBase = (name: string) =>
-  name.replace(/(\.tar)?\.(zip|7z|rar|tar|tgz|tbz2?|txz|gz|bz2|xz|zst|tzst|iso|cab|lzh|arj|jar)(\.\d{3})?$/i, '') || name
+  name.replace(
+    /(\.tar)?\.(zip|7z|rar|tar|tgz|tbz2?|txz|gz|bz2|xz|zst|tzst|iso|cab|lzh|arj|jar)(\.\d{3})?$/i,
+    '',
+  ) || name

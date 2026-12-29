@@ -65,7 +65,8 @@ export function EditPreview({
       const local = (v.currentTime - e.start) / e.speed
       const len = (e.end - e.start) / e.speed
       if (e.fadeIn && local < e.fadeIn) ctx.globalAlpha = Math.max(0, local / e.fadeIn)
-      else if (e.fadeOut && len - local < e.fadeOut) ctx.globalAlpha = Math.max(0, (len - local) / e.fadeOut)
+      else if (e.fadeOut && len - local < e.fadeOut)
+        ctx.globalAlpha = Math.max(0, (len - local) / e.fadeOut)
       const turned = e.rotate % 180 !== 0
       const rw = turned ? info.height : info.width
       const rh = turned ? info.width : info.height

@@ -23,7 +23,9 @@ let seq = 0
 export function run7z({ signal, progress, ...req }: Run): Promise<Done> {
   return new Promise((resolve, reject) => {
     if (signal?.aborted) return reject(new DOMException('canceled', 'AbortError'))
-    const w = new Worker(new URL('../../workers/archive.worker.ts', import.meta.url), { type: 'module' })
+    const w = new Worker(new URL('../../workers/archive.worker.ts', import.meta.url), {
+      type: 'module',
+    })
     const end = () => {
       signal?.removeEventListener('abort', stop)
       w.terminate()
@@ -62,8 +64,7 @@ export interface OpenArchive {
 }
 
 export type OpenResult =
-  | { ok: true; archive: OpenArchive }
-  | { ok: false; reason: 'password' | 'wrong' | 'format' }
+  { ok: true; archive: OpenArchive } | { ok: false; reason: 'password' | 'wrong' | 'format' }
 
 const applyNames = (entries: Entry[], legacy: LegacyNames | null, enc: ZipEncoding): Entry[] =>
   entries.map((e) => {
@@ -75,13 +76,21 @@ export async function openArchive(files: File[], password = ''): Promise<OpenRes
   // 分卷：.001、.part1.rar、.z01＋.zip
   const sorted = [...files].sort((a, b) => a.name.localeCompare(b.name, 'en', { numeric: true }))
   const first =
-    sorted.find((f) => /\.zip$/i.test(f.name)) ?? sorted.find((f) => /\.(rar|001)$/i.test(f.name)) ?? sorted[0]
+    sorted.find((f) => /\.zip$/i.test(f.name)) ??
+    sorted.find((f) => /\.(rar|001)$/i.test(f.name)) ??
+    sorted[0]
   const isZip = /\.(zip|cbz|jar)$/i.test(first.name)
   const legacy = isZip && files.length === 1 ? await legacyZipNames(first).catch(() => null) : null
-  const inputs = sorted.map((f) => ({ path: f.name, data: f === first && legacy ? legacy.blob : f }))
+  const inputs = sorted.map((f) => ({
+    path: f.name,
+    data: f === first && legacy ? legacy.blob : f,
+  }))
   const main = { path: first.name, data: legacy?.blob ?? first }
   const ordered = [main, ...inputs.filter((i) => i.path !== main.path)]
-  const r = await run7z({ inputs: ordered, args: ['l', '-slt', '-ba', '-sccUTF-8', pw(password), `/in/${main.path}`] })
+  const r = await run7z({
+    inputs: ordered,
+    args: ['l', '-slt', '-ba', '-sccUTF-8', pw(password), `/in/${main.path}`],
+  })
   if (r.code !== 0) {
     if (/as archive|is not archive|Unexpected end/i.test(r.text) && !/encrypted/i.test(r.text))
       return { ok: false, reason: 'format' }
@@ -93,13 +102,26 @@ export async function openArchive(files: File[], password = ''): Promise<OpenRes
   }
   let entries = parseListing(r.text)
   // .tar.gz 這類兩層包裝：直接打開裡面的 tar
-  if (entries.length === 1 && (/\.tar$/i.test(entries[0].path) || /\.(tgz|tbz2?|txz|tzst)$/i.test(first.name))) {
-    const inner = await run7z({ inputs: ordered, args: ['x', '-y', '-o/out', `/in/${main.path}`], collect: '/out' })
+  if (
+    entries.length === 1 &&
+    (/\.tar$/i.test(entries[0].path) || /\.(tgz|tbz2?|txz|tzst)$/i.test(first.name))
+  ) {
+    const inner = await run7z({
+      inputs: ordered,
+      args: ['x', '-y', '-o/out', `/in/${main.path}`],
+      collect: '/out',
+    })
     if (inner.files.length === 1)
-      return openArchive([new File([inner.files[0].data as Uint8Array<ArrayBuffer>], `${archiveBase(first.name)}.tar`)])
+      return openArchive([
+        new File(
+          [inner.files[0].data as Uint8Array<ArrayBuffer>],
+          `${archiveBase(first.name)}.tar`,
+        ),
+      ])
   }
   // 單檔 gz／xz 可能沒有記錄檔名
-  if (entries.length === 1 && !entries[0].path) entries = [{ ...entries[0], path: archiveBase(first.name) }]
+  if (entries.length === 1 && !entries[0].path)
+    entries = [{ ...entries[0], path: archiveBase(first.name) }]
   const encoding = legacy ? guessZipEncoding(legacy.names.values()) : 'utf-8'
   return {
     ok: true,
@@ -140,7 +162,18 @@ export async function extract(
   const all = files.length === a.entries.filter((e) => !e.dir).length
   const r = await run7z({
     inputs: a.inputs,
-    args: ['x', '-y', '-bsp1', '-sccUTF-8', '-scsUTF-8', '-spd', '-o/out', pw(password), `/in/${a.inputs[0].path}`, ...(all ? [] : ['@/list.txt'])],
+    args: [
+      'x',
+      '-y',
+      '-bsp1',
+      '-sccUTF-8',
+      '-scsUTF-8',
+      '-spd',
+      '-o/out',
+      pw(password),
+      `/in/${a.inputs[0].path}`,
+      ...(all ? [] : ['@/list.txt']),
+    ],
     list: all ? undefined : files.map((f) => f.id),
     collect: '/out',
     ...ctx,
@@ -150,7 +183,10 @@ export async function extract(
   // 只有一個檔、名稱對不上時（gz 沒記檔名）直接採用
   const out = r.files.map((f) => {
     const e = byId.get(safePath(f.path)) ?? (files.length === 1 ? files[0] : undefined)
-    return { name: e?.path ?? safePath(f.path), blob: new Blob([f.data as Uint8Array<ArrayBuffer>], { type: mimeOf(e?.path ?? f.path) }) }
+    return {
+      name: e?.path ?? safePath(f.path),
+      blob: new Blob([f.data as Uint8Array<ArrayBuffer>], { type: mimeOf(e?.path ?? f.path) }),
+    }
   })
   if (!out.length || (r.code !== 0 && out.length < files.length)) {
     console.error(r.text)
@@ -160,12 +196,30 @@ export async function extract(
 }
 
 const TYPES: Record<string, string> = {
-  jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', gif: 'image/gif', webp: 'image/webp', svg: 'image/svg+xml',
-  avif: 'image/avif', bmp: 'image/bmp', pdf: 'application/pdf', mp4: 'video/mp4', webm: 'video/webm', mov: 'video/quicktime',
-  mp3: 'audio/mpeg', m4a: 'audio/mp4', wav: 'audio/wav', txt: 'text/plain', md: 'text/markdown', json: 'application/json',
-  csv: 'text/csv', html: 'text/plain', xml: 'text/plain',
+  jpg: 'image/jpeg',
+  jpeg: 'image/jpeg',
+  png: 'image/png',
+  gif: 'image/gif',
+  webp: 'image/webp',
+  svg: 'image/svg+xml',
+  avif: 'image/avif',
+  bmp: 'image/bmp',
+  pdf: 'application/pdf',
+  mp4: 'video/mp4',
+  webm: 'video/webm',
+  mov: 'video/quicktime',
+  mp3: 'audio/mpeg',
+  m4a: 'audio/mp4',
+  wav: 'audio/wav',
+  txt: 'text/plain',
+  md: 'text/markdown',
+  json: 'application/json',
+  csv: 'text/csv',
+  html: 'text/plain',
+  xml: 'text/plain',
 }
-export const mimeOf = (p: string) => TYPES[/\.([a-z0-9]+)$/i.exec(p)?.[1]?.toLowerCase() ?? ''] ?? 'application/octet-stream'
+export const mimeOf = (p: string) =>
+  TYPES[/\.([a-z0-9]+)$/i.exec(p)?.[1]?.toLowerCase() ?? ''] ?? 'application/octet-stream'
 
 export type PackFormat = 'zip' | '7z' | 'tar.gz' | 'tar'
 export interface PackOptions {
@@ -178,11 +232,16 @@ export interface PackOptions {
   name: string
 }
 
-export async function pack(files: File[], o: PackOptions, { signal, progress }: TaskContext): Promise<TaskResult[]> {
+export async function pack(
+  files: File[],
+  o: PackOptions,
+  { signal, progress }: TaskContext,
+): Promise<TaskResult[]> {
   const used = new Set<string>()
   const inputs = files.map((f) => {
     let p = safePath(relPath(f))
-    for (let i = 2; used.has(p.toLowerCase()); i++) p = safePath(relPath(f)).replace(/(\.[^./]*)?$/, ` (${i})$1`)
+    for (let i = 2; used.has(p.toLowerCase()); i++)
+      p = safePath(relPath(f)).replace(/(\.[^./]*)?$/, ` (${i})$1`)
     used.add(p.toLowerCase())
     return { path: p, data: f }
   })
@@ -204,22 +263,45 @@ export async function pack(files: File[], o: PackOptions, { signal, progress }: 
   const vol = o.volume > 0 ? [`-v${Math.round(o.volume * 1024)}k`] : []
   let out
   if (o.format === 'zip')
-    out = await go(['-tzip', `-mx=${o.level}`, '-mcu=on', ...(o.password ? [pw(o.password), '-mem=AES256'] : []), ...vol, `/out/${base}.zip`])
+    out = await go([
+      '-tzip',
+      `-mx=${o.level}`,
+      '-mcu=on',
+      ...(o.password ? [pw(o.password), '-mem=AES256'] : []),
+      ...vol,
+      `/out/${base}.zip`,
+    ])
   else if (o.format === '7z')
-    out = await go(['-t7z', `-mx=${o.level}`, ...(o.password ? [pw(o.password), ...(o.hideNames ? ['-mhe=on'] : [])] : []), ...vol, `/out/${base}.7z`])
+    out = await go([
+      '-t7z',
+      `-mx=${o.level}`,
+      ...(o.password ? [pw(o.password), ...(o.hideNames ? ['-mhe=on'] : [])] : []),
+      ...vol,
+      `/out/${base}.7z`,
+    ])
   else {
     out = await go(['-ttar', `/out/${base}.tar`])
     if (o.format === 'tar.gz') {
       const tar = `${base}.tar`
-      out = await go(['-tgzip', `-mx=${o.level}`, `/out/${tar}.gz`], [{ path: tar, data: new File([out[0].data as Uint8Array<ArrayBuffer>], tar) }], [tar])
+      out = await go(
+        ['-tgzip', `-mx=${o.level}`, `/out/${tar}.gz`],
+        [{ path: tar, data: new File([out[0].data as Uint8Array<ArrayBuffer>], tar) }],
+        [tar],
+      )
     }
   }
-  return out.map((f) => ({ name: f.path, blob: new Blob([f.data as Uint8Array<ArrayBuffer>], { type: 'application/octet-stream' }) }))
+  return out.map((f) => ({
+    name: f.path,
+    blob: new Blob([f.data as Uint8Array<ArrayBuffer>], { type: 'application/octet-stream' }),
+  }))
 }
 
 type DirHandle = {
   getDirectoryHandle: (n: string, o: { create: boolean }) => Promise<DirHandle>
-  getFileHandle: (n: string, o?: { create: boolean }) => Promise<{ createWritable: () => Promise<WritableStream & { close(): Promise<void> }> }>
+  getFileHandle: (
+    n: string,
+    o?: { create: boolean },
+  ) => Promise<{ createWritable: () => Promise<WritableStream & { close(): Promise<void> }> }>
 }
 export const canPickFolder = () => 'showDirectoryPicker' in window
 
@@ -227,7 +309,9 @@ export const canPickFolder = () => 'showDirectoryPicker' in window
 export async function saveToFolder(results: TaskResult[]): Promise<number | null> {
   let root: DirHandle
   try {
-    root = await (window as unknown as { showDirectoryPicker: (o: unknown) => Promise<DirHandle> }).showDirectoryPicker({ mode: 'readwrite' })
+    root = await (
+      window as unknown as { showDirectoryPicker: (o: unknown) => Promise<DirHandle> }
+    ).showDirectoryPicker({ mode: 'readwrite' })
   } catch (e) {
     if ((e as Error).name === 'AbortError') return null
     throw e
@@ -239,7 +323,8 @@ export async function saveToFolder(results: TaskResult[]): Promise<number | null
     let dir = root
     for (const p of parts) dir = await dir.getDirectoryHandle(p, { create: true })
     const original = file
-    for (let i = 2; await exists(dir, file); i++) file = original.replace(/(\.[^.]*)?$/, ` (${i})$1`)
+    for (let i = 2; await exists(dir, file); i++)
+      file = original.replace(/(\.[^.]*)?$/, ` (${i})$1`)
     const w = await (await dir.getFileHandle(file, { create: true })).createWritable()
     await r.blob.stream().pipeTo(w)
     n++

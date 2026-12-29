@@ -38,7 +38,10 @@ interface DaysState {
 }
 
 const defaults: FocusPrefs = { focus: 25, short: 5, long: 15, rounds: 4, auto: false, sound: true }
-const saved = readJSON<{ prefs?: Partial<FocusPrefs>; log?: Record<string, number> }>(STORAGE_KEYS.focus, {})
+const saved = readJSON<{ prefs?: Partial<FocusPrefs>; log?: Record<string, number> }>(
+  STORAGE_KEYS.focus,
+  {},
+)
 const prefs0 = { ...defaults, ...saved.prefs }
 const ms = (p: FocusPrefs, phase: Phase) => p[phase] * 60_000
 

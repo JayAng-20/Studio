@@ -259,6 +259,7 @@ export default function Settings() {
               <li>{t('settings.stored.recordings')}</li>
               <li>{t('settings.stored.progress')}</li>
               <li>{t('settings.stored.qrHistory')}</li>
+              <li>{t('settings.stored.days')}</li>
             </ul>
           </div>
           <div className="flex flex-wrap gap-2">

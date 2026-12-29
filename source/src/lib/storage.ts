@@ -13,6 +13,8 @@ export const STORAGE_KEYS = {
   convertOptions: 'jayang:convert-options',
   convertAdvanced: 'jayang:convert-advanced-open',
   playerPrefs: 'jayang:player-prefs',
+  days: 'jayang:days',
+  focus: 'jayang:focus',
 } as const
 
 let recStore: ReturnType<typeof createStore> | null = null

@@ -308,6 +308,7 @@ export const zhTW = {
       recordings: '錄影庫（你錄下的影片，可在上方清除）',
       progress: '播放進度（檔名與時間點）',
       qrHistory: 'QR Code 掃描歷史',
+      days: '倒數日與專注計時（你輸入的日子、計時設定與每天專注分鐘數）',
     },
     thirdParty: '第三方授權',
     thirdPartyDesc: '本站使用以下開放原始碼套件：',

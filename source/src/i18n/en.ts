@@ -313,6 +313,7 @@ export const en: DeepString<typeof zhTW> = {
       recordings: 'Recording library (videos you recorded; clear it above)',
       progress: 'Playback positions (file name and time)',
       qrHistory: 'QR Code scan history',
+      days: 'Countdown days and focus timer (your days, timer settings and daily minutes)',
     },
     thirdParty: 'Third-party licenses',
     thirdPartyDesc: 'This site uses the following open source packages:',

@@ -167,7 +167,11 @@ export function ResultPanel({
   const zipAll = async () => {
     setZipping(true)
     try {
-      const zip = await createZip(results.map((r) => ({ name: r.name, data: r.blob })))
+      const zip = await createZip(
+        results.map((r) => ({ name: r.name, data: r.blob })),
+        undefined,
+        true,
+      )
       await saveLargeBlob(zip, `${module}_${results.length}.zip`)
     } catch (e) {
       console.error(e)
@@ -208,7 +212,7 @@ export function ResultPanel({
                 size="sm"
                 variant="ghost"
                 aria-label={t('job.downloadName', { name: r.name })}
-                onClick={() => downloadBlob(r.blob, r.name)}
+                onClick={() => downloadBlob(r.blob, baseName(r.name))}
               >
                 <Download size={16} aria-hidden />
               </Button>
@@ -221,7 +225,7 @@ export function ResultPanel({
           <Button
             variant="primary"
             leading={<Download size={17} aria-hidden />}
-            onClick={() => void saveLargeBlob(only.blob, only.name)}
+            onClick={() => void saveLargeBlob(only.blob, baseName(only.name))}
           >
             {t('common.download')}
           </Button>
@@ -231,7 +235,7 @@ export function ResultPanel({
           </Button>
         )}
         {targets.length > 0 && (
-          <SendToMenu from={module} targets={targets} getFiles={() => results.map((r) => asFile(r.blob, r.name))} />
+          <SendToMenu from={module} targets={targets} getFiles={() => results.map((r) => asFile(r.blob, baseName(r.name)))} />
         )}
         <Button variant="ghost" leading={<RotateCcw size={16} aria-hidden />} onClick={onBack}>
           {t('job.back')}
@@ -240,6 +244,8 @@ export function ResultPanel({
     </div>
   )
 }
+
+const baseName = (n: string) => n.split('/').pop() || n
 
 function ResultPreview({ result }: { result: TaskResult }) {
   const kind = fileKind({ name: result.name, type: result.blob.type })

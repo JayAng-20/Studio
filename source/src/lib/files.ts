@@ -56,11 +56,18 @@ export async function filesFromDataTransfer(dt: DataTransfer): Promise<File[]> {
   return Array.from(dt.files || [])
 }
 
+const dropPaths = new WeakMap<File, string>()
+/** 檔案在所選資料夾裡的相對路徑（沒有資料夾時就是檔名） */
+export const relPath = (f: File) => dropPaths.get(f) || f.webkitRelativePath || f.name
+
 async function walkEntry(entry: FileSystemEntry, out: File[], depth = 0): Promise<void> {
   if (depth > 8) return
   if (entry.isFile) {
     const f = await new Promise<File>((res, rej) => (entry as FileSystemFileEntry).file(res, rej))
-    if (!f.name.startsWith('.')) out.push(f)
+    if (!f.name.startsWith('.')) {
+      dropPaths.set(f, entry.fullPath.replace(/^\/+/, ''))
+      out.push(f)
+    }
     return
   }
   if (entry.isDirectory) {

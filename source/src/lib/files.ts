@@ -6,7 +6,8 @@ export type FileKind =
 const IMAGE_EXT = /\.(jpe?g|png|webp|gif|bmp|avif|heic|heif|svg|ico|tiff?)$/i
 const VIDEO_EXT = /\.(mp4|m4v|mov|webm|mkv|avi|ogv|3gp)$/i
 const ARCHIVE_EXT = /\.(zip|7z|rar|tar|t?gz|t?bz2?|t?xz|zst|iso|cab|lzh|arj|jar|cbz|cbr)$/i
-const AUDIO_EXT = /\.(mp3|m4a|aac|wav|flac|ogg|oga|opus|weba)$/i
+const AUDIO_EXT =
+  /\.(mp3|m4a|aac|wav|flac|ogg|oga|opus|weba|aiff?|aifc|wma|ape|alac|caf|ac3|eac3|dts|amr|mka|wv|tta)$/i
 
 export function fileKind(f: { name: string; type: string }): FileKind {
   const t = f.type

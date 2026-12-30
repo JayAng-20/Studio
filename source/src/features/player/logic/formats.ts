@@ -56,6 +56,8 @@ const LEGACY_AUDIO = new Set([
   'mka',
   'aiff',
   'aif',
+  'aifc',
+  'caf',
   'alac',
   'tta',
   'wv',
@@ -168,5 +170,6 @@ function safeCanPlay(fn: (m: string) => string, mime: string): string {
 /** 一看就知道瀏覽器大多不支援的副檔名（加入清單時先標示） */
 export function likelyUnsupported(name: string): boolean {
   const { ext } = splitExt(name)
-  return ext === 'avi' || LEGACY_VIDEO.has(ext) || LEGACY_AUDIO.has(ext)
+  // 音樂檔播不了會自動轉換後播放，只有 MIDI（沒有聲音資料）真的不行
+  return ext === 'avi' || LEGACY_VIDEO.has(ext) || ext === 'mid' || ext === 'midi'
 }

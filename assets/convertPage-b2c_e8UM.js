@@ -1,0 +1,1 @@
+import{Xr as e}from"./ui-CF3fXOpt.js";import{PdfModule as t}from"./pdf-ybWs_2AH.js";var n=e();function r(){return(0,n.jsx)(t,{scope:`pdfconvert`})}export{r as default};

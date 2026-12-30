@@ -3,10 +3,14 @@ import type { DeepString } from '@/i18n/types'
 export const zh = {
   empty: {
     title: '把影片或音樂拖到這裡',
-    formats: 'MP4、WebM、MOV、MP3、M4A、WAV、FLAC、OGG，以及 SRT／VTT 字幕',
+    formats: 'MP4、WebM、MOV、MP3、M4A、WAV、FLAC、OGG、AIFF、WMA，以及 SRT／VTT 字幕',
     openUrl: '開啟串流網址',
     savedTitle: '已儲存的播放清單',
     savedHint: '選擇後再挑一次檔案，就會依原本的順序排好。',
+  },
+  converting: {
+    title: '正在準備播放 {format}',
+    desc: '瀏覽器不能直接播放這種格式，正在這台電腦上轉成無損格式，音質不變。第一次使用要載入約 30 MB 的元件。',
   },
   status: {
     nowPlaying: '正在播放',
@@ -332,10 +336,14 @@ export const zh = {
 export const en: DeepString<typeof zh> = {
   empty: {
     title: 'Drop videos or music here',
-    formats: 'MP4, WebM, MOV, MP3, M4A, WAV, FLAC, OGG, plus SRT/VTT subtitles',
+    formats: 'MP4, WebM, MOV, MP3, M4A, WAV, FLAC, OGG, AIFF, WMA, plus SRT/VTT subtitles',
     openUrl: 'Open stream URL',
     savedTitle: 'Saved playlists',
     savedHint: 'Pick a playlist, then choose the files again — they will be put back in order.',
+  },
+  converting: {
+    title: 'Getting {format} ready to play',
+    desc: 'Your browser cannot play this format directly, so it is being converted on this computer to a lossless format with the same quality. The first use loads about 30 MB.',
   },
   status: {
     nowPlaying: 'Now playing',

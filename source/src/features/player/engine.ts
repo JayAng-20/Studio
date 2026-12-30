@@ -14,6 +14,7 @@ import { loopTarget } from './logic/ab'
 import { diagnose, MEDIA_ERR } from './logic/formats'
 import { loadProgress, resumePoint, saveProgressEntry } from './logic/progress'
 import { estimateFrameDuration } from './logic/speed'
+import { cancelConversion, convertForPlayback, setPlayIntent } from './convert'
 import { decodePeaks } from './logic/waveform'
 
 const S = () => usePlayer.getState()
@@ -206,6 +207,15 @@ export function useMediaEngine() {
       error: () => {
         const c = cur()
         if (!c || !el.error) return
+        // 音樂檔瀏覽器播不了：自動轉成 FLAC 再播，轉不了才顯示說明卡
+        if (c.kind === 'audio' && c.file && !c.playFile) {
+          const code = el.error.code
+          S().set({ waiting: false, paused: true })
+          void convertForPlayback(c).then((ok) => {
+            if (!ok && cur()?.id === c.id) setErrorFor(el, c, code)
+          })
+          return
+        }
         console.warn('media error', el.error.code, el.error.message)
         S().set({ waiting: false, paused: true })
         setErrorFor(el, c, el.error.code)
@@ -231,6 +241,7 @@ export function useMediaEngine() {
     let hls: HlsType | null = null
     let canceled = false
     const autoplay = consumeWantPlay()
+    setPlayIntent(it.id, autoplay)
     S().set({ waiting: false, paused: true, ready: false, buffered: [] })
     const start = () => {
       applyRate(el, S().rate)
@@ -267,6 +278,7 @@ export function useMediaEngine() {
     }
     return () => {
       canceled = true
+      cancelConversion(it.id)
       // 這時元素仍是舊曲目：記下進度
       saveProgress(it, el.currentTime, mediaDuration(el))
       hls?.destroy()
@@ -439,9 +451,9 @@ export function useWaveform() {
   const item = usePlayer(selectCurrent)
   const on = usePlayer((s) => s.waveformOn)
   const id = item?.id
-  const file = item?.file
+  const file = item?.playFile ?? item?.file
   const kind = item?.kind
-  const errored = !!item?.error
+  const errored = !!item?.error || item?.converting !== undefined
   useEffect(() => {
     if (!on || !id || !file || !kind || errored) return
     if (S().peaks[id] !== undefined) return

@@ -1,6 +1,8 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest'
 import { SPEEDS, estimateFrameDuration, frameStep, stepSpeed } from '@/features/player/logic/speed'
+import { fileKind } from '@/lib/files'
+import { flacArgs } from '@/features/player/convert'
 import { MEDIA_ERR, diagnose, likelyUnsupported } from '@/features/player/logic/formats'
 import { id3TagSize, parseId3 } from '@/features/player/logic/id3'
 import { computePeaks } from '@/features/player/logic/waveform'
@@ -148,5 +150,23 @@ describe('播放清單儲存', () => {
     const b = { id: '2', name: '早上', names: ['b'], savedAt: 2 }
     const c = { id: '3', name: '晚上', names: ['c'], savedAt: 3 }
     expect(upsertSaved(upsertSaved([a], b), c).map((p) => p.id)).toEqual(['3', '2'])
+  })
+})
+
+describe('不支援的音樂格式', () => {
+  it('副檔名辨識為音訊（系統沒有給 MIME 時）', () => {
+    for (const e of ['aiff', 'aif', 'AIFC', 'wma', 'ape', 'caf'])
+      expect(fileKind({ name: `a.${e}`, type: '' })).toBe('audio')
+  })
+  it('會自動轉換的格式不再標示可能無法播放；MIDI 仍標示', () => {
+    expect(likelyUnsupported('a.aiff')).toBe(false)
+    expect(likelyUnsupported('a.wma')).toBe(false)
+    expect(likelyUnsupported('a.mid')).toBe(true)
+  })
+  it('轉成無損 FLAC，封面可有可無', () => {
+    expect(flacArgs('/in/a', '/o.flac', true)).toContain('attached_pic')
+    const plain = flacArgs('/in/a', '/o.flac', false)
+    expect(plain).toContain('-vn')
+    expect(plain).toContain('flac')
   })
 })

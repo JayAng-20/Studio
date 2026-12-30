@@ -20,6 +20,7 @@ import { useMediaEngine, useMediaSession, useWaveform } from '../engine'
 import { closeGraph } from '../audio'
 import { formatDelta } from '../logic/timecode'
 import { AudioView } from './AudioView'
+import { Converting } from './Converting'
 import { ControlBar } from './ControlBar'
 import { InfoOverlay } from './InfoOverlay'
 import { MorphPlayIcon } from './MorphPlayIcon'
@@ -336,6 +337,7 @@ export function Stage({
       <Hold2xBadge />
       <InfoOverlay />
       <SnapshotCard />
+      {item && item.converting !== undefined && <Converting item={item} />}
       {item?.error && <Unsupported item={item} onChooseFile={onChooseFile} />}
       {!(item?.error && !item.noVideo) && <ControlBar onOpenPlaylist={onOpenPlaylist} />}
       <FullscreenDrawer />

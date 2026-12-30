@@ -19,6 +19,7 @@ import { frameStep as calcFrameStep, formatSpeed, stepSpeed } from './logic/spee
 import { makeShuffleOrder, nextId, prevId, removeFromQueue, syncOrder } from './logic/playlist'
 import { fileTime, formatPrecise } from './logic/timecode'
 import { likelyUnsupported } from './logic/formats'
+import { setPlayIntent } from './convert'
 import { readId3 } from './logic/id3'
 import { parseAny } from '@/features/subtitle/lib'
 
@@ -29,6 +30,10 @@ export const urls = new UrlPool()
 
 /** 切換曲目後是否自動播放 */
 let wantPlay = false
+/** 下一次載入來源後自動播放 */
+export const requestPlay = () => {
+  wantPlay = true
+}
 export const consumeWantPlay = () => {
   const w = wantPlay
   wantPlay = false
@@ -116,7 +121,7 @@ async function readContainerTags(file: File) {
 }
 
 /** 讀 ID3（標題、演出者、封面）；失敗不影響播放 */
-async function loadMeta(item: PlayItem) {
+export async function loadMeta(item: PlayItem) {
   if (item.kind !== 'audio' || !item.file) return
   try {
     const more = await readContainerTags(item.file)
@@ -465,6 +470,11 @@ export async function play() {
   const cur = selectCurrent(s)
   if (!el || !cur || (cur.error && !cur.noVideo)) return
   primeAudio()
+  if (cur.converting !== undefined) {
+    // 還在轉換：記住要播放，轉好就開始
+    setPlayIntent(cur.id, true)
+    return
+  }
   try {
     await el.play()
   } catch (e) {

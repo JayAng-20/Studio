@@ -61,6 +61,10 @@ export interface PlayItem {
   noVideo?: boolean
   /** 副檔名看起來不支援 */
   suspect?: boolean
+  /** 瀏覽器播不了的音樂：背景轉換的進度（0–1；null 表示正在載入元件） */
+  converting?: number | null
+  /** 轉換後可播放的版本（無損 FLAC）；file 仍是原檔 */
+  playFile?: File
   meta?: ItemMeta
   subtitles: SubtitleTrack[]
   activeSub: string | null

@@ -3,6 +3,18 @@ import type { Lang } from '@/stores/settings'
 /** 網頁版的更新內容（顯示在設定 → 關於） */
 export const changelog: Array<{ version: string; date: string; items: Record<Lang, string[]> }> = [
   {
+    version: '1.2.1',
+    date: '2026-12-30',
+    items: {
+      'zh-TW': [
+        '媒體播放器可以播放 AIFF、WMA、APE、ALAC 等瀏覽器不支援的音樂：自動轉成無損格式再播，音質不變',
+      ],
+      en: [
+        'Media player now plays AIFF, WMA, APE, ALAC and other music browsers do not support, converting to lossless automatically',
+      ],
+    },
+  },
+  {
     version: '1.2.0',
     date: '2026-12-29',
     items: {
